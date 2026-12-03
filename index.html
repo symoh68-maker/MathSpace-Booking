@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathSpace v5.2 — Pusat Pengajian Sains Matematik, USM</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #581c87;
+            --primary-mid: #4f46e5;
+            --primary-dark: #3b0764;
+            --primary-light: #eef2ff;
+            --main-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --subtle-bg: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #e11d48;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        html.dark {
+            --main-bg: #0b1120;
+            --card-bg: #111827;
+            --subtle-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary-light: rgba(99, 102, 241, 0.18);
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; 
+            margin: 0; padding: 0; 
+            background-color: var(--main-bg); 
+            color: var(--text-main); 
+            height: 100vh; overflow: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--main-bg); }
+        ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 10px; }
+
+        /* --- LOGIN OVERLAY --- */
+        #login-overlay {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at top right, #3b0764, #0f172a 60%, #020617);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999; padding: 20px;
+        }
+        .login-top-controls {
+            position: absolute; top: 20px; right: 20px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .login-card {
+            background: var(--card-bg);
+            padding: 42px 36px; border-radius: 26px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+            border: 1px solid var(--border);
+            width: 100%; max-width: 420px; text-align: center;
+            animation: fadeSlideUp 0.45s ease;
+        }
+        .login-logo-box {
+            background: #ffffff; padding: 12px 16px; border-radius: 16px;
+            display: inline-flex; justify-content: center; align-items: center;
+            margin-bottom: 18px; border: 1px solid #e2e8f0;
+        }
+        .login-logo-box img { height: 64px; width: auto; max-width: 100%; object-fit: contain; }
+        .login-brand-title { margin: 0; font-size: 24px; font-weight: 800; color: var(--text-main); letter-spacing: -0.3px; }
+        .version-pill {
+            display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px;
+            border-radius: 20px; background: var(--primary-light); color: var(--primary-mid);
+            vertical-align: middle; margin-left: 6px;
+        }
+        .login-brand-sub { font-size: 13px; font-weight: 600; color: var(--text-muted); margin: 4px 0 24px 0; }
+        .input-icon-wrap { position: relative; margin-bottom: 14px; }
+        .input-icon-wrap i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        .login-card input {
+            width: 100%; padding: 14px 14px 14px 44px;
+            border: 2px solid var(--border); border-radius: 14px;
+            font-family: inherit; font-size: 14px; font-weight: 500;
+            background: var(--subtle-bg); color: var(--text-main); transition: 0.25s;
+        }
+        .login-card input:focus { outline: none; border-color: var(--primary-mid); background: var(--card-bg); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
+        .login-card button.btn-login-submit {
+            width: 100%; padding: 14px; margin-top: 8px;
+            background: linear-gradient(135deg, #581c87 0%, #4f46e5 100%);
+            color: #ffffff; border: none; border-radius: 14px;
+            font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit;
+            transition: 0.25s; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .login-card button.btn-login-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(79, 70, 229, 0.45); }
+
+        /* --- MAIN LAYOUT --- */
+        .app-layout { display: none; height: 100vh; width: 100%; }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0b1120 0%, #1e1b4b 100%);
+            display: flex; flex-direction: column; padding: 24px 18px;
+            z-index: 10; box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+            border-right: 1px solid rgba(255,255,255,0.06);
+        }
+        .sidebar-logo-box {
+            background: #ffffff; padding: 10px 14px; border-radius: 14px;
+            display: flex; justify-content: center; align-items: center;
+            margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+        }
+        .sidebar-logo-box img { height: 52px; width: auto; max-width: 100%; object-fit: contain; }
+        .header-title { text-align: center; margin: 0 0 4px 0; color: #f8fafc; font-weight: 800; font-size: 19px; letter-spacing: -0.2px; }
+        .header-subtitle { text-align: center; margin: 0 0 24px 0; color: #c4b5fd; font-size: 11px; font-weight: 600; line-height: 1.4; }
+        .nav-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #64748b; margin: 0 0 10px 14px; }
+        .tabs { display: flex; flex-direction: column; gap: 7px; flex-grow: 1; }
+        .tabs button { 
+            background: transparent; color: #cbd5e1; border: 1px solid transparent;
+            padding: 12px 15px; cursor: pointer; border-radius: 13px; 
+            font-size: 13.5px; font-weight: 600; text-align: left; font-family: inherit;
+            transition: all 0.2s ease; display: flex; align-items: center; gap: 12px; position: relative;
+        }
+        .tabs button i { font-size: 15px; width: 20px; text-align: center; }
+        .tabs button:hover { background: rgba(255,255,255,0.08); color: #ffffff; transform: translateX(4px); }
+        .tabs button.active-tab { 
+            background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%);
+            color: #ffffff; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35); transform: translateX(4px);
+        }
+        .nav-badge {
+            margin-left: auto; background: #f59e0b; color: #0f172a;
+            font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+            display: none;
+        }
+        .logout-btn {
+            margin-top: auto !important;
+            background: rgba(244, 63, 94, 0.12) !important;
+            color: #fda4af !important;
+            border: 1px solid rgba(244, 63, 94, 0.25) !important;
+        }
+        .logout-btn:hover { background: #e11d48 !important; color: #ffffff !important; border-color: #e11d48 !important; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex-grow: 1; overflow-y: auto; padding: 24px 36px 50px 36px; background: var(--main-bg); scroll-behavior: smooth; }
+
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 22px; flex-wrap: wrap; gap: 14px;
+            background: var(--card-bg); padding: 12px 20px; border-radius: 18px;
+            border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+        .user-status { display: flex; align-items: center; gap: 12px; }
+        .avatar-badge {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, #581c87, #4f46e5);
+            color: white; display: flex; align-items: center; justify-content: center; font-size: 16px;
+        }
+        .user-info h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-main); }
+        .user-info span { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+
+        .top-right-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sync-pill {
+            font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+            background: var(--subtle-bg); padding: 7px 11px; border-radius: 10px;
+            border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 7px;
+        }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+        .sync-dot.online { background: var(--success); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        .live-clock {
+            font-size: 12px; font-weight: 600; color: var(--text-muted);
+            background: var(--subtle-bg); padding: 8px 12px; border-radius: 10px;
+            border: 1px solid var(--border); display: flex; align-items: center; gap: 7px;
+        }
+        .icon-pill-btn {
+            border: 1px solid var(--border); background: var(--subtle-bg); color: var(--text-main);
+            width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.2s;
+        }
+        .icon-pill-btn:hover { border-color: var(--primary-mid); color: var(--primary-mid); }
+        .lang-switch { display: inline-flex; gap: 3px; background: var(--subtle-bg); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+        .lang-switch button {
+            border: none; background: transparent; padding: 6px 12px; border-radius: 7px;
+            cursor: pointer; font-family: inherit; font-weight: 700; font-size: 12px;
+            color: var(--text-muted); transition: 0.2s;
+        }
+        .lang-switch button.active-lang { background: var(--primary-mid); color: #ffffff; }
+
+        /* --- PENDING APPROVAL ALERT BANNER (ADMIN) --- */
+        .pending-alert-bar {
+            display: none; max-width: 1140px; margin: 0 auto 20px auto;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.12));
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-radius: 16px; padding: 14px 20px;
+            align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+        }
+        .pending-alert-bar .alert-left { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 700; color: #b45309; }
+        html.dark .pending-alert-bar .alert-left { color: #fcd34d; }
+
+        /* --- KPI STATS CARDS --- */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+            margin-bottom: 22px; max-width: 1140px; margin-left: auto; margin-right: auto;
+        }
+        .stat-card {
+            background: var(--card-bg); padding: 18px 20px; border-radius: 18px;
+            border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+            display: flex; align-items: center; gap: 14px; transition: 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+        .stat-icon.indigo { background: rgba(79, 70, 229, 0.14); color: #6366f1; }
+        .stat-icon.sky { background: rgba(14, 165, 233, 0.14); color: #0ea5e9; }
+        .stat-icon.amber { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+        .stat-icon.emerald { background: rgba(16, 185, 129, 0.14); color: #10b981; }
+        .stat-details .stat-val { font-size: 24px; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+        .stat-details .stat-lbl { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+
+        /* --- TAB CONTENT --- */
+        .tab-content { 
+            display: none; background: var(--card-bg); padding: 32px; border-radius: 24px; 
+            box-shadow: 0 10px 35px rgba(15, 23, 42, 0.04); border: 1px solid var(--border); 
+            animation: fadeSlideUp 0.3s ease forwards; max-width: 1140px; margin: 0 auto;
+        }
+        .active { display: block; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px);} to { opacity: 1; transform: translateY(0);} }
+
+        h2 { margin-top: 0; color: var(--text-main); border-bottom: 2px solid var(--border); padding-bottom: 14px; margin-bottom: 24px; font-weight: 800; font-size: 19px; display: flex; align-items: center; gap: 12px; }
+        h2 i { color: var(--primary-mid); background: var(--primary-light); padding: 10px; border-radius: 12px; font-size: 15px; }
+
+        /* --- V5 ANALYTICS & AVAILABILITY --- */
+        .analytics-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; margin-bottom: 24px; }
+        .widget-card {
+            background: var(--subtle-bg); border: 1px solid var(--border);
+            border-radius: 18px; padding: 20px;
+        }
+        .widget-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin: 0 0 16px 0; display: flex; align-items: center; justify-content: space-between; }
+        .donut-wrap { display: flex; align-items: center; gap: 20px; }
+        .donut-svg-box { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+        .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .donut-center strong { font-size: 20px; font-weight: 800; color: var(--text-main); }
+        .donut-center span { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+        .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+        .legend-row { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+        .util-list { display: flex; flex-direction: column; gap: 10px; }
+        .util-item { font-size: 12.5px; }
+        .util-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
+        .util-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+        .util-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #581c87, #4f46e5); transition: width 0.5s ease; }
+
+        .avail-bar { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+        .avail-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+        .avail-pill {
+            padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--card-bg); font-size: 12.5px; font-weight: 700;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .avail-pill.free { border-left: 4px solid var(--success); }
+        .avail-pill.busy { border-left: 4px solid var(--danger); opacity: 0.75; }
+        .tag-free { font-size: 10px; padding: 3px 8px; border-radius: 99px; background: rgba(16,185,129,0.15); color: var(--success); }
+        .tag-busy { font-size: 10px; padding: 3px 8px; border-radius: 99px; background: rgba(225,29,72,0.15); color: var(--danger); }
+
+        .today-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .today-item {
+            background: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid var(--primary-mid);
+            border-radius: 12px; padding: 12px 14px; font-size: 12.5px;
+        }
+        .today-item.adhoc { border-left-color: var(--warning); }
+
+        /* --- AUTOCOMPLETE STAFF LOOKUP --- */
+        .autocomplete-wrap { position: relative; }
+        .autocomplete-list {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: var(--card-bg); border: 2px solid var(--primary-mid);
+            border-radius: 14px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+            max-height: 240px; overflow-y: auto; z-index: 200; display: none;
+        }
+        .autocomplete-list.open { display: block; }
+        .autocomplete-item {
+            padding: 11px 14px; cursor: pointer; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            transition: background 0.15s;
+        }
+        .autocomplete-item:last-child { border-bottom: none; }
+        .autocomplete-item:hover { background: var(--primary-light); }
+        .ac-name { font-weight: 700; font-size: 13.5px; color: var(--text-main); }
+        .ac-email { font-size: 12px; font-weight: 600; color: var(--primary-mid); }
+        .ac-ext { font-size: 11px; color: var(--text-muted); }
+
+        .email-status-pill {
+            margin-top: 7px; font-size: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+            border-radius: 99px;
+        }
+        .email-status-pill.matched { background: rgba(16, 185, 129, 0.14); color: #059669; }
+        html.dark .email-status-pill.matched { color: #34d399; }
+        .email-status-pill.manual { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+        html.dark .email-status-pill.manual { color: #fcd34d; }
+
+        .adhoc-approval-note {
+            display: none; margin-top: 12px; padding: 12px 15px; border-radius: 12px;
+            background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #b45309; font-size: 12.5px; font-weight: 600; align-items: center; gap: 10px;
+        }
+        html.dark .adhoc-approval-note { color: #fcd34d; }
+
+        .sheets-info-banner {
+            background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 14px; padding: 14px 18px; margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            font-size: 13px; color: var(--text-main);
+        }
+
+        /* --- SUB TABS & ROOM CARDS --- */
+        .sub-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; background: var(--subtle-bg); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
+        .sub-tabs button { flex: 1; background: transparent; border: none; padding: 10px 14px; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .sub-tabs button:hover { color: var(--text-main); }
+        .sub-tabs button.active { background: var(--card-bg); color: var(--primary-mid); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+        .sub-badge { background: #f59e0b; color: #0f172a; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; }
+
+        .disabled-room { opacity: 0.45; pointer-events: none; filter: blur(3px); cursor: not-allowed; }
+        .room-options { display: none; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 26px; }
+        .room-options.active { display: grid; animation: fadeSlideUp 0.25s ease; }
+
+        .room-card { display: block; cursor: pointer; position: relative; }
+        .room-card input { position: absolute; opacity: 0; }
+        .room-card span { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+            padding: 20px 14px; background: var(--subtle-bg); border: 2px solid var(--border); border-radius: 16px; 
+            text-align: center; font-weight: 700; color: var(--text-main); transition: all 0.2s ease; font-size: 13.5px;
+        }
+        .room-card span i { font-size: 24px; color: #94a3b8; transition: 0.2s; }
+        .cap-pill { font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--border); padding: 3px 10px; border-radius: 20px; display: inline-block; }
+        .room-card:hover span { border-color: #94a3b8; transform: translateY(-2px); }
+        .room-card input:checked ~ span { background: var(--primary-light); border-color: var(--primary-mid); color: var(--primary-mid); box-shadow: 0 8px 22px rgba(79, 70, 229, 0.18); transform: translateY(-2px); }
+        .room-card input:checked ~ span i { color: var(--primary-mid); }
+        .room-card input:checked ~ span .cap-pill { background: var(--primary-mid); color: #ffffff; }
+
+        .admin-note { grid-column: 1 / -1; color: #b91c1c; font-size: 13px; font-weight: 600; padding: 12px 16px; background: #fef2f2; border-radius: 14px; border: 1px solid #fecaca; display: flex; align-items: center; gap: 10px; }
+        html.dark .admin-note { background: rgba(185, 28, 28, 0.18); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
+
+        /* --- FORM & EMAIL INPUT GROUP --- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: 1 / -1; }
+        .form-group label.main-label { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 7px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group label.main-label i { color: var(--primary-mid); }
+
+        .input-large, .input-font-only, textarea.input-font-only {
+            width: 100%; padding: 12px 14px; font-size: 14px; font-family: inherit;
+            border: 2px solid var(--border); border-radius: 12px; background: var(--subtle-bg);
+            transition: 0.2s; color: var(--text-main); font-weight: 500;
+        }
+        .input-large:focus, .input-font-only:focus, textarea.input-font-only:focus { border-color: var(--primary-mid); background: var(--card-bg); outline: none; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14); }
+        .input-large:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .email-combo { display: flex; align-items: stretch; width: 100%; border-radius: 12px; }
+        .email-combo input { flex: 1; min-width: 0; border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; border-right: none !important; }
+        .email-domain-tag {
+            display: inline-flex; align-items: center; padding: 0 16px;
+            background: var(--primary-light); color: var(--primary-mid);
+            font-weight: 800; font-size: 14px; border: 2px solid var(--border); border-left: none;
+            border-top-right-radius: 12px; border-bottom-right-radius: 12px; user-select: none;
+        }
+
+        .radio-group { display: flex; gap: 22px; padding: 11px 16px; background: var(--subtle-bg); border: 2px solid var(--border); border-radius: 12px; flex-wrap: wrap; }
+        .radio-group label { display: flex; align-items: center; font-weight: 600; cursor: pointer; color: var(--text-main); font-size: 14px; }
+        .radio-group input { margin-right: 9px; cursor: pointer; accent-color: var(--primary-mid); width: 17px; height: 17px; }
+
+        .conflict-banner {
+            display: none; margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+            font-size: 13px; font-weight: 700; align-items: center; gap: 10px;
+        }
+        .conflict-banner.ok { display: flex; background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3); }
+        .conflict-banner.clash { display: flex; background: rgba(225,29,72,0.12); color: #e11d48; border: 1px solid rgba(225,29,72,0.3); }
+
+        button.submit-btn { 
+            background: linear-gradient(135deg, #581c87 0%, #4f46e5 100%); color: #fff;
+            padding: 14px 28px; border: none; border-radius: 14px; cursor: pointer;
+            font-size: 14px; font-weight: 700; min-width: 220px; margin-top: 20px; font-family: inherit;
+            transition: all 0.25s; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.28);
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        button.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(79, 70, 229, 0.38); }
+        button.submit-btn:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; transform: none; }
+
+        .action-btn {
+            background: var(--subtle-bg); color: var(--text-main); padding: 9px 14px;
+            border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+            font-size: 12.5px; font-weight: 700; font-family: inherit; transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .action-btn:hover { border-color: var(--primary-mid); color: var(--primary-mid); }
+        .action-btn.primary { background: #1e293b; color: #fff; border-color: #334155; }
+        .action-btn.primary:hover { background: #334155; color: #fff; }
+        .action-btn.amber { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+        .action-btn.amber:hover { background: #d97706; color: #fff; }
+
+        /* --- SEARCH & TABLES --- */
+        .search-wrap { position: relative; max-width: 280px; width: 100%; }
+        .search-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 13px; }
+        .search-wrap input { width: 100%; padding: 9px 12px 9px 36px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 13px; background: var(--subtle-bg); color: var(--text-main); transition: 0.2s; }
+        .search-wrap input:focus { outline: none; border-color: var(--primary-mid); background: var(--card-bg); }
+
+        .table-responsive { overflow-x: auto; margin-top: 10px; margin-bottom: 30px; border: 1px solid var(--border); border-radius: 16px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card-bg); text-align: left; font-size: 13px; }
+        #senarai-table { min-width: 980px; }
+
+        th, td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 12px 14px; vertical-align: middle; color: var(--text-main); }
+        th { background: var(--subtle-bg); color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; }
+        th:last-child, td:last-child { border-right: none; }
+        td:first-child { font-weight: 700; color: var(--text-main); background-color: var(--subtle-bg); }
+        tbody tr:hover td { background-color: var(--subtle-bg); }
+
+        .room-title { color: var(--text-main); background: var(--subtle-bg); padding: 13px 18px; border: 1px solid var(--border); border-bottom: none; border-radius: 16px 16px 0 0; margin: 26px 0 0 0; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .room-title i { color: var(--primary-mid); }
+
+        .booking-slot { 
+            font-size: 12px; padding: 9px 11px; border-radius: 10px; margin: 3px;
+            text-align: center; line-height: 1.4; height: calc(100% - 6px);
+            display: flex; flex-direction: column; justify-content: center;
+            cursor: pointer; transition: transform 0.15s ease;
+        }
+        .booking-slot:hover { transform: scale(1.02); }
+        .booking-slot.slot-sem { background: #eef2ff; border: 1px solid #c7d2fe; border-left: 4px solid #4f46e5; color: #3730a3; }
+        .booking-slot.slot-adhoc { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; color: #92400e; }
+        .booking-slot.slot-pending { background: #fff7ed; border: 1.5px dashed #f59e0b; border-left: 4px solid #ea580c; color: #9a3412; }
+        html.dark .booking-slot.slot-sem { background: rgba(79, 70, 229, 0.25); border-color: rgba(129, 140, 248, 0.4); color: #e0e7ff; }
+        html.dark .booking-slot.slot-adhoc { background: rgba(245, 158, 11, 0.2); border-color: rgba(251, 191, 36, 0.4); color: #fef3c7; }
+        html.dark .booking-slot.slot-pending { background: rgba(234, 88, 12, 0.2); border: 1.5px dashed #fb923c; border-left: 4px solid #f97316; color: #ffedd5; }
+        .booking-slot strong { display: block; font-size: 12.5px; margin-bottom: 2px; font-weight: 700; }
+
+        .btn-approve { background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 8px; font-size: 12px; padding: 6px 10px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-approve:hover { background: #10b981; color: white; border-color: #10b981; }
+        .btn-reject { background: rgba(245, 158, 11, 0.15); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; font-size: 12px; padding: 6px 10px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-reject:hover { background: #f59e0b; color: white; border-color: #f59e0b; }
+        .btn-edit { background: rgba(79, 70, 229, 0.12); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.3); border-radius: 8px; font-size: 12px; padding: 6px 10px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-edit:hover { background: #4f46e5; color: white; }
+        .btn-batal { background: rgba(225, 29, 72, 0.12); color: #e11d48; border: 1px solid rgba(225, 29, 72, 0.3); border-radius: 8px; font-size: 12px; padding: 6px 10px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-batal:hover { background: #e11d48; color: white; border-color: #e11d48; }
+
+        .checkbox-custom { width: 17px; height: 17px; cursor: pointer; accent-color: var(--primary-mid); }
+        .badge { padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+        .badge-adhoc { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-sem { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+        .badge-pending { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+        .badge-approved { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        .badge-rejected { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+        html.dark .badge-adhoc { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+        html.dark .badge-sem { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.4); }
+        html.dark .badge-pending { background: rgba(234, 88, 12, 0.24); color: #fdba74; border-color: rgba(251, 146, 60, 0.45); }
+        html.dark .badge-approved { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.4); }
+        html.dark .badge-rejected { background: rgba(225, 29, 72, 0.22); color: #fda4af; border-color: rgba(251, 113, 133, 0.4); }
+
+        .status-jadual { margin-bottom: 18px; font-size: 13px; font-weight: 600; color: #3b82f6; background: rgba(59, 130, 246, 0.12); padding: 13px 16px; border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.3); display: none; align-items: center; gap: 10px; }
+        .jadual-cat-group { display: none; }
+        .jadual-cat-group.active { display: block; animation: fadeSlideUp 0.25s ease; }
+
+        /* --- MODALS --- */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 9998; padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px;
+            width: 100%; max-width: 480px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+            animation: fadeSlideUp 0.25s ease;
+        }
+        .modal-head {
+            padding: 18px 22px; background: linear-gradient(135deg, #581c87, #4f46e5); color: #fff;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+        .modal-close { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+        .modal-body { padding: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+        .modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+        /* TOAST */
+        #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; max-width: 390px; }
+        .toast {
+            background: #0f172a; color: #ffffff; padding: 14px 18px; border-radius: 14px;
+            font-size: 13px; font-weight: 600; box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            display: flex; align-items: center; gap: 10px; animation: fadeSlideUp 0.25s ease;
+            border: 1px solid #1e293b; border-left: 4px solid var(--success);
+        }
+        .toast.error { border-left-color: var(--danger); }
+
+        @media (max-width: 1024px) {
+            .app-layout { flex-direction: column; height: auto; }
+            body { overflow: auto; }
+            .sidebar { width: 100%; padding: 14px 16px; position: sticky; top: 0; z-index: 50; }
+            .nav-label, .header-title, .header-subtitle { display: none; }
+            .sidebar-logo-box { padding: 6px 12px; margin-bottom: 10px; }
+            .sidebar-logo-box img { height: 38px; }
+            .tabs { flex-direction: row; overflow-x: auto; white-space: nowrap; gap: 8px; }
+            .tabs button { flex: 0 0 auto; padding: 10px 14px; }
+            .logout-btn { margin-top: 0 !important; }
+            .main-content { padding: 18px 14px 40px 14px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .analytics-grid { grid-template-columns: 1fr; }
+            .avail-bar { grid-template-columns: 1fr 1fr; }
+            .tab-content { padding: 20px 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .live-clock, .sync-pill { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <!-- SKRIN LOG MASUK -->
+    <div id="login-overlay">
+        <div class="login-top-controls">
+            <button type="button" class="icon-pill-btn" onclick="toggleDarkMode()" title="Mod Gelap / Dark Mode">
+                <i class="fa-solid fa-moon dark-toggle-icon"></i>
+            </button>
+            <div class="lang-switch">
+                <button type="button" class="btn-lang-ms active-lang" onclick="changeLang('ms')">BM</button>
+                <button type="button" class="btn-lang-en" onclick="changeLang('en')">EN</button>
+            </div>
+        </div>
+
+        <div class="login-card">
+            <div class="login-logo-box">
+                <img src="./math-usm.jpeg" alt="Math@USM">
+            </div>
+            <h1 class="login-brand-title">MathSpace <span class="version-pill">v5.2</span></h1>
+            <p class="login-brand-sub" data-i18n="brand_sub">Pusat Pengajian Sains Matematik, USM</p>
+
+            <div class="input-icon-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="login-user" placeholder="ID Pengguna" autocomplete="username">
+            </div>
+            <div class="input-icon-wrap">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="login-pass" placeholder="Kata Laluan" autocomplete="current-password" onkeypress="if(event.key==='Enter') logMasuk()">
+            </div>
+            <button type="button" class="btn-login-submit" onclick="logMasuk()">
+                <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="btn_login">Log Masuk Akses</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- APLIKASI UTAMA -->
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-logo-box">
+                <img src="./math-usm.jpeg" alt="Math@USM">
+            </div>
+
+            <h1 class="header-title">MathSpace <span style="font-size:11px; color:#a5b4fc; font-weight:700;">v5.2</span></h1>
+            <p class="header-subtitle" data-i18n="brand_sub">Pusat Pengajian Sains Matematik, USM</p>
+            <div class="nav-label" data-i18n="nav_menu">Menu Utama</div>
+
+            <nav class="tabs">
+                <button id="btnTab0" class="active-tab" onclick="openTab('overviewTab', this)">
+                    <i class="fa-solid fa-chart-pie"></i> <span data-i18n="tab_overview">Ringkasan</span>
+                </button>
+                <button id="btnTab1" onclick="openTab('borangTab', this)">
+                    <i class="fa-solid fa-file-signature"></i> <span data-i18n="tab_book">Tempahan Baru</span>
+                </button>
+                <button id="btnTab2" onclick="openTab('jadualTab', this)">
+                    <i class="fa-regular fa-calendar-days"></i> <span data-i18n="tab_sch">Papar Jadual</span>
+                </button>
+                <button id="btnTab3" onclick="openTab('senaraiTab', this)">
+                    <i class="fa-solid fa-list-check"></i> <span data-i18n="tab_list">Senarai Rekod</span>
+                    <span id="sidebar-pending-badge" class="nav-badge">0</span>
+                </button>
+                <button id="btnTabDir" style="display:none;" onclick="openTab('direktoriTab', this)">
+                    <i class="fa-solid fa-address-book"></i> <span data-i18n="tab_dir">Direktori Staf PPSM</span>
+                </button>
+                
+                <button class="logout-btn" onclick="logKeluar()">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="btn_logout">Log Keluar</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- KANDUNGAN UTAMA -->
+        <main class="main-content">
+            
+            <!-- TOP BAR -->
+            <div class="top-bar">
+                <div class="user-status">
+                    <div class="avatar-badge"><i class="fa-solid fa-user-shield" id="user-avatar-icon"></i></div>
+                    <div class="user-info">
+                        <h4 id="display-role-name">Mod Penempah</h4>
+                        <span><span class="status-dot"></span> <span id="display-role-sub">Akses Standard</span></span>
+                    </div>
+                </div>
+                <div class="top-right-tools">
+                    <div class="sync-pill" id="gas-status-pill" title="Status Google Sheets & Gmail">
+                        <span class="sync-dot" id="gas-status-dot"></span>
+                        <span id="gas-status-label">Firebase + EmailJS</span>
+                    </div>
+                    <div class="live-clock"><i class="fa-regular fa-clock"></i> <span id="clock-text">--:--</span></div>
+                    <button type="button" class="icon-pill-btn" onclick="refreshAllData()" title="Muat Semula / Refresh">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                    <button type="button" class="icon-pill-btn" onclick="toggleDarkMode()" title="Mod Gelap / Dark Mode">
+                        <i class="fa-solid fa-moon dark-toggle-icon"></i>
+                    </button>
+                    <div class="lang-switch">
+                        <button type="button" class="btn-lang-ms active-lang" onclick="changeLang('ms')">BM</button>
+                        <button type="button" class="btn-lang-en" onclick="changeLang('en')">EN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN PENDING APPROVAL BANNER -->
+            <div id="admin-pending-banner" class="pending-alert-bar">
+                <div class="alert-left">
+                    <i class="fa-solid fa-bell fa-shake" style="font-size:18px;"></i>
+                    <span id="admin-pending-banner-text">Terdapat permohonan Ad-Hoc menunggu kelulusan Admin.</span>
+                </div>
+                <button type="button" class="action-btn amber" onclick="jumpToPendingApprovals()">
+                    <i class="fa-solid fa-clipboard-check"></i> <span data-i18n="btn_review_pending">Semak Kelulusan</span>
+                </button>
+            </div>
+
+            <!-- LIVE KPI STATS CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon indigo"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-total">0</div>
+                        <div class="stat-lbl" data-i18n="stat_total">Jumlah Tempahan</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon sky"><i class="fa-solid fa-book-open"></i></div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-sem">0</div>
+                        <div class="stat-lbl" data-i18n="stat_sem">Tempahan Semester</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-pending">0</div>
+                        <div class="stat-lbl" data-i18n="stat_pending">Menunggu Kelulusan</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="fa-solid fa-door-open"></i></div>
+                    <div class="stat-details">
+                        <div class="stat-val" id="stat-today">0</div>
+                        <div class="stat-lbl" data-i18n="stat_today">Aktif Hari Ini</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 0: EXECUTIVE OVERVIEW -->
+            <div id="overviewTab" class="tab-content active">
+                <h2><i class="fa-solid fa-chart-pie"></i> <span data-i18n="ov_title">Papan Pemuka Eksekutif</span></h2>
+
+                <div class="analytics-grid">
+                    <div class="widget-card">
+                        <div class="widget-title">
+                            <span data-i18n="ov_split">Pecahan Jenis Tempahan</span>
+                            <i class="fa-solid fa-circle-half-stroke"></i>
+                        </div>
+                        <div class="donut-wrap">
+                            <div class="donut-svg-box">
+                                <svg width="110" height="110" viewBox="0 0 110 110" style="transform: rotate(-90deg);">
+                                    <circle cx="55" cy="55" r="42" fill="none" stroke="var(--border)" stroke-width="12"></circle>
+                                    <circle id="donut-sem-ring" cx="55" cy="55" r="42" fill="none" stroke="#4f46e5" stroke-width="12" stroke-dasharray="263.89" stroke-dashoffset="263.89" stroke-linecap="round" style="transition: stroke-dashoffset 0.6s ease;"></circle>
+                                </svg>
+                                <div class="donut-center">
+                                    <strong id="donut-pct">0%</strong>
+                                    <span data-i18n="txt_sem_badge">Semester</span>
+                                </div>
+                            </div>
+                            <div class="donut-legend">
+                                <div class="legend-row">
+                                    <span><span class="legend-dot" style="background:#4f46e5;"></span><span data-i18n="txt_sem_badge">Semester</span></span>
+                                    <strong id="leg-sem">0</strong>
+                                </div>
+                                <div class="legend-row">
+                                    <span><span class="legend-dot" style="background:#f59e0b;"></span>Ad-Hoc</span>
+                                    <strong id="leg-adhoc">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="widget-card">
+                        <div class="widget-title">
+                            <span data-i18n="ov_util">Kadar Penggunaan Bilik</span>
+                            <i class="fa-solid fa-bars-progress"></i>
+                        </div>
+                        <div id="util-list" class="util-list"></div>
+                    </div>
+                </div>
+
+                <!-- Quick Room Availability Checker -->
+                <div class="widget-card" style="margin-bottom: 22px;">
+                    <div class="widget-title">
+                        <span data-i18n="ov_avail">Semak Kekosongan Bilik Pantas</span>
+                        <i class="fa-solid fa-magnifying-glass-location"></i>
+                    </div>
+                    <div class="avail-bar">
+                        <div class="form-group">
+                            <label class="main-label" data-i18n="lbl_day">Hari</label>
+                            <select id="avail-day" class="input-large" onchange="checkAvailability()">
+                                <option value="Isnin" data-i18n="day_mon">Isnin</option>
+                                <option value="Selasa" data-i18n="day_tue">Selasa</option>
+                                <option value="Rabu" data-i18n="day_wed">Rabu</option>
+                                <option value="Khamis" data-i18n="day_thu">Khamis</option>
+                                <option value="Jumaat" data-i18n="day_fri">Jumaat</option>
+                                <option value="Sabtu" data-i18n="day_sat">Sabtu</option>
+                                <option value="Ahad" data-i18n="day_sun">Ahad</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="main-label" data-i18n="lbl_start">Masa Mula</label>
+                            <select id="avail-start" class="input-large" onchange="checkAvailability()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="main-label" data-i18n="lbl_end">Masa Tamat</label>
+                            <select id="avail-end" class="input-large" onchange="checkAvailability()"></select>
+                        </div>
+                        <button type="button" class="action-btn primary" style="height: 46px;" onclick="checkAvailability()">
+                            <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_check">Semak</span>
+                        </button>
+                    </div>
+                    <div id="avail-results" class="avail-results"></div>
+                </div>
+
+                <!-- Today's Active Schedule -->
+                <div class="widget-card">
+                    <div class="widget-title">
+                        <span data-i18n="ov_today">Jadual Aktif Hari Ini</span>
+                        <span id="today-day-badge" class="badge badge-sem"></span>
+                    </div>
+                    <div id="today-list" class="today-list"></div>
+                </div>
+            </div>
+
+            <!-- TAB 1: BORANG TEMPAHAN -->
+            <div id="borangTab" class="tab-content">
+                <h2><i class="fa-solid fa-pen-to-square"></i> <span data-i18n="form_title">Tempahan Baru</span></h2>
+                <form id="bookingForm" autocomplete="off">
+                    <div class="form-group full-width">
+                        <label class="main-label"><i class="fa-solid fa-building"></i> <span data-i18n="lbl_room">Pilih Kategori &amp; Bilik</span></label>
+                        
+                        <div class="sub-tabs">
+                            <button type="button" class="sub-btn active" id="btn-cat-tut" onclick="switchRoomTab('cat-tut', this)" data-i18n="cat_tut">Bilik Tutorial</button>
+                            <button type="button" class="sub-btn" id="btn-cat-lab" onclick="switchRoomTab('cat-lab', this)"><i class="fa-solid fa-lock" style="font-size:11px; margin-right:5px;"></i> <span data-i18n="cat_lab">Makmal Komputer</span></button>
+                            <button type="button" class="sub-btn" id="btn-cat-fac" onclick="switchRoomTab('cat-fac', this)"><i class="fa-solid fa-lock" style="font-size:11px; margin-right:5px;"></i> <span data-i18n="cat_fac">Bilik Kemudahan</span></button>
+                        </div>
+
+                        <div id="cat-tut" class="room-options active">
+                            <label class="room-card"><input type="radio" name="bilik" value="Bilik Tutorial 102 (Kapasiti: 60)" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-chalkboard-user"></i> Bilik Tutorial 102 <span class="cap-pill" data-cap="60">Kapasiti: 60</span></span></label>
+                            <label class="room-card"><input type="radio" name="bilik" value="Bilik Tutorial 105 (Kapasiti: 30)" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-chalkboard-user"></i> Bilik Tutorial 105 <span class="cap-pill" data-cap="30">Kapasiti: 30</span></span></label>
+                            <label class="room-card"><input type="radio" name="bilik" value="Bilik Tutorial 106 (Kapasiti: 30)" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-chalkboard-user"></i> Bilik Tutorial 106 <span class="cap-pill" data-cap="30">Kapasiti: 30</span></span></label>
+                        </div>
+
+                        <div id="cat-lab" class="room-options">
+                            <div class="admin-note"><i class="fa-solid fa-circle-exclamation"></i> <span data-i18n="admin_note">Nota: Kategori ini hanya boleh ditempah melalui Pegawai Bertanggungjawab.</span></div>
+                            <label class="room-card"><input type="radio" name="bilik" value="Makmal Alpha (Kapasiti: 60)" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-computer"></i> Makmal Alpha <span class="cap-pill" data-cap="60">Kapasiti: 60</span></span></label>
+                            <label class="room-card"><input type="radio" name="bilik" value="Makmal Epsilon (Kapasiti: 40)" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-computer"></i> Makmal Epsilon <span class="cap-pill" data-cap="40">Kapasiti: 40</span></span></label>
+                            <label class="room-card"><input type="radio" name="bilik" value="Makmal Delta (Kapasiti: 40)" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-computer"></i> Makmal Delta <span class="cap-pill" data-cap="40">Kapasiti: 40</span></span></label>
+                        </div>
+
+                        <div id="cat-fac" class="room-options">
+                            <div class="admin-note"><i class="fa-solid fa-circle-exclamation"></i> <span data-i18n="admin_note">Nota: Kategori ini hanya boleh ditempah melalui Pegawai Bertanggungjawab.</span></div>
+                            <label class="room-card"><input type="radio" name="bilik" value="Bilik Seminar 107" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-users-rectangle"></i> Bilik Seminar 107</span></label>
+                            <label class="room-card"><input type="radio" name="bilik" value="Bilik The Space" onchange="liveConflictCheck()"> <span><i class="fa-solid fa-couch"></i> Bilik The Space</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="main-label"><i class="fa-solid fa-tag"></i> <span data-i18n="lbl_type">Jenis Tempahan</span></label>
+                            <div class="radio-group">
+                                <label><input type="radio" id="jenisSemester" name="jenis" value="Semester" checked onchange="toggleDate(); liveConflictCheck();"> <span data-i18n="opt_sem">Semester (14 Minggu)</span></label>
+                                <label><input type="radio" id="jenisAdhoc" name="jenis" value="Ad-Hoc" onchange="toggleDate(); liveConflictCheck();"> <span data-i18n="opt_adhoc">Ad-Hoc (Tarikh Tertentu)</span></label>
+                            </div>
+                            <div id="adhoc-approval-note" class="adhoc-approval-note">
+                                <i class="fa-solid fa-shield-halved" style="font-size:16px;"></i>
+                                <span data-i18n="adhoc_note">Tempahan Ad-Hoc memerlukan kelulusan Admin terlebih dahulu. Emel pengesahan akan dihantar secara automatik ke emel @usm.my anda selepas diluluskan.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="dateGroup" style="display: none;">
+                            <label class="main-label"><i class="fa-solid fa-calendar-day"></i> <span data-i18n="lbl_date">Tarikh Pilihan</span></label>
+                            <input type="date" id="tarikh" class="input-large" onchange="syncHari(); liveConflictCheck();">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="main-label"><i class="fa-solid fa-calendar-week"></i> <span data-i18n="lbl_day">Hari</span></label>
+                            <select id="hari" class="input-large" required onchange="liveConflictCheck()">
+                                <option value="" disabled selected data-i18n="opt_day">-- Pilih Hari --</option>
+                                <option value="Isnin" data-i18n="day_mon">Isnin</option>
+                                <option value="Selasa" data-i18n="day_tue">Selasa</option>
+                                <option value="Rabu" data-i18n="day_wed">Rabu</option>
+                                <option value="Khamis" data-i18n="day_thu">Khamis</option>
+                                <option value="Jumaat" data-i18n="day_fri">Jumaat</option>
+                                <option value="Sabtu" data-i18n="day_sat">Sabtu</option>
+                                <option value="Ahad" data-i18n="day_sun">Ahad</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="main-label"><i class="fa-solid fa-clock"></i> <span data-i18n="lbl_start">Masa Mula</span></label>
+                            <select id="masaMula" class="input-large" required onchange="liveConflictCheck()">
+                                <option value="" disabled selected data-i18n="opt_start">-- Pilih Masa --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="main-label"><i class="fa-solid fa-hourglass-end"></i> <span data-i18n="lbl_end">Masa Tamat</span></label>
+                            <select id="masaTamat" class="input-large" required onchange="liveConflictCheck()">
+                                <option value="" disabled selected data-i18n="opt_end">-- Pilih Masa --</option>
+                            </select>
+                        </div>
+
+                        <!-- NAMA STAF PPSM (AUTO CARIAN DIREKTORI GOOGLE SHEETS -> AUTO ISI EMEL USM) -->
+                        <div class="form-group" id="staffNameGroup">
+                            <label class="main-label"><i class="fa-solid fa-user-tie"></i> <span data-i18n="lbl_staff_name">Nama Staf / Penempah</span></label>
+                            <div class="autocomplete-wrap">
+                                <input type="text" id="namaStaf" class="input-font-only" required
+                                    placeholder="Taip nama staf PPSM untuk carian automatik..."
+                                    oninput="onStaffNameInput()" onfocus="onStaffNameInput()">
+                                <div id="staffAutocompleteList" class="autocomplete-list"></div>
+                            </div>
+                        </div>
+
+                        <!-- KOD KURSUS / TUJUAN -->
+                        <div class="form-group" id="purposeGroup">
+                            <label class="main-label"><i class="fa-solid fa-book"></i> <span data-i18n="lbl_purpose">Kod Kursus / Tujuan</span></label>
+                            <input type="text" id="tujuan" class="input-font-only" placeholder="Contoh: MAT111 / Mesyuarat / Seminar">
+                        </div>
+
+                        <!-- EMEL AUTOMATIK STAF PPSM (HANYA MOD PENEMPAH) -->
+                        <div class="form-group full-width" id="emailStafGroup" style="display: none;">
+                            <label class="main-label"><i class="fa-solid fa-envelope"></i> <span data-i18n="lbl_email">Emel USM Staf (Automatik daripada Direktori PPSM)</span></label>
+                            <div class="email-combo">
+                                <input type="text" id="emailId" class="input-font-only"
+                                    placeholder="Diisi automatik apabila nama dipilih (atau taip ID staf)"
+                                    oninput="onManualEmailInput()">
+                                <span class="email-domain-tag">@usm.my</span>
+                            </div>
+                            <div id="emailMatchStatus"></div>
+                        </div>
+                    </div>
+
+                    <div id="conflict-banner" class="conflict-banner"></div>
+
+                    <button type="button" class="submit-btn" id="btn-simpan" onclick="simpanTempahan()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> <span id="btn-simpan-text" data-i18n="btn_save">Simpan Data Tempahan</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- TAB 2: PAPAR JADUAL -->
+            <div id="jadualTab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); margin-bottom: 20px; padding-bottom: 14px; flex-wrap: wrap; gap: 12px;">
+                    <h2 style="border:none; padding:0; margin:0;"><i class="fa-solid fa-table-cells"></i> <span data-i18n="sch_title">Jadual Penggunaan Bilik</span></h2>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <select id="jadual-type-filter" class="input-large" style="width:auto; padding:8px 12px; font-size:12.5px;" onchange="renderTable()">
+                            <option value="ALL" data-i18n="flt_all">Semua Jenis</option>
+                            <option value="Semester" data-i18n="txt_sem_badge">Semester</option>
+                            <option value="Ad-Hoc">Ad-Hoc</option>
+                        </select>
+                        <button class="action-btn primary" onclick="exportHTMLToWord()"><i class="fa-solid fa-file-word"></i> <span data-i18n="btn_print">Cetak (MS Word)</span></button>
+                    </div>
+                </div>
+                
+                <div class="sub-tabs">
+                    <button type="button" class="j-sub-btn active" onclick="switchJadualTab('j-cat-tut', this)" data-i18n="cat_tut">Bilik Tutorial</button>
+                    <button type="button" class="j-sub-btn" onclick="switchJadualTab('j-cat-lab', this)" data-i18n="cat_lab">Makmal Komputer</button>
+                    <button type="button" class="j-sub-btn" onclick="switchJadualTab('j-cat-fac', this)" data-i18n="cat_fac">Bilik Kemudahan</button>
+                </div>
+
+                <div id="status-jadual" class="status-jadual"><i class="fa-solid fa-circle-notch fa-spin"></i> <span data-i18n="status_load">Memuat turun jadual sistem...</span></div>
+                
+                <div id="j-cat-tut" class="jadual-cat-group active"></div>
+                <div id="j-cat-lab" class="jadual-cat-group"></div>
+                <div id="j-cat-fac" class="jadual-cat-group"></div>
+            </div>
+
+            <!-- TAB 3: SENARAI REKOD & KELULUSAN (ADMIN) -->
+            <div id="senaraiTab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--border); padding-bottom: 14px;">
+                    <h2 style="margin: 0; border: none; padding: 0;"><i class="fa-solid fa-clipboard-list"></i> <span data-i18n="list_title">Senarai Rekod &amp; Kelulusan</span></h2>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <div class="search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="search-input" placeholder="Cari penempah / emel / bilik..." oninput="renderSenarai()">
+                        </div>
+                        <button class="action-btn" onclick="exportToCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                        <button id="btn-delete-selected" class="btn-batal" onclick="padamTerpilih()" style="display: none; padding: 9px 14px;">
+                            <i class="fa-solid fa-trash-can"></i> <span data-i18n="btn_delete_selected">Padam Terpilih</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="sub-tabs">
+                    <button type="button" class="s-sub-btn active" id="s-btn-pending" onclick="switchSenaraiTab('pending', this)">
+                        <i class="fa-solid fa-hourglass-half"></i> <span data-i18n="cat_pending">Menunggu Kelulusan</span>
+                        <span id="sub-pending-count" class="sub-badge">0</span>
+                    </button>
+                    <button type="button" class="s-sub-btn" id="s-btn-tut" onclick="switchSenaraiTab('tut', this)" data-i18n="cat_tut">Bilik Tutorial</button>
+                    <button type="button" class="s-sub-btn" id="s-btn-lab" onclick="switchSenaraiTab('lab', this)" data-i18n="cat_lab">Makmal Komputer</button>
+                    <button type="button" class="s-sub-btn" id="s-btn-fac" onclick="switchSenaraiTab('fac', this)" data-i18n="cat_fac">Bilik Kemudahan</button>
+                </div>
+
+                <div id="status-senarai" class="status-jadual"><i class="fa-solid fa-circle-notch fa-spin"></i> <span data-i18n="status_load">Memuat turun data sistem...</span></div>
+                
+                <div class="table-responsive">
+                    <table id="senarai-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllCheckbox" class="checkbox-custom" onclick="toggleSelectAll(this)"></th>
+                                <th data-i18n="col_room">Bilik</th>
+                                <th data-i18n="col_name">Penempah &amp; Emel</th>
+                                <th data-i18n="col_type">Kategori &amp; Status</th>
+                                <th data-i18n="col_datetime">Tarikh &amp; Masa (Penggunaan)</th>
+                                <th data-i18n="col_booked_on">Tarikh Ditempah</th>
+                                <th data-i18n="col_action">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="senarai-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: DIREKTORI STAF & FON PPSM (ADMIN - GOOGLE SHEETS SYNC) -->
+            <div id="direktoriTab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--border); padding-bottom: 14px;">
+                    <h2 style="margin: 0; border: none; padding: 0;"><i class="fa-solid fa-address-book"></i> <span data-i18n="dir_title">Direktori Staf &amp; Fon PPSM</span></h2>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <span id="dir-count-badge" class="badge badge-sem">0 Staf</span>
+                        <button type="button" class="action-btn primary" onclick="syncDirectoryNow()">
+                            <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_sync_sheet">Segerak Google Sheets</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sheets-info-banner">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-table" style="color:var(--success); font-size:18px;"></i>
+                        <span id="sheets-banner-text" data-i18n="sheets_sync_desc">Direktori ini disegerakkan secara langsung daripada Google Sheet <strong>Direktori_Staf</strong>. Kemaskini baris dalam Google Sheet akan dipaparkan serta-merta kepada semua penempah.</span>
+                    </div>
+                </div>
+
+                <div class="analytics-grid" style="grid-template-columns: 1fr 1.2fr;">
+                    <!-- Tambah Seorang Staf -->
+                    <div class="widget-card">
+                        <div class="widget-title">
+                            <span data-i18n="dir_add_one">Tambah Staf Pantas</span>
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <div class="form-group" style="margin-bottom:12px;">
+                            <label class="main-label" data-i18n="dir_col_name">Nama Penuh Staf</label>
+                            <input type="text" id="dir-add-name" class="input-font-only" placeholder="Contoh: Prof. Madya Dr. Ahmad Bin Ali">
+                        </div>
+                        <div class="form-group" style="margin-bottom:12px;">
+                            <label class="main-label" data-i18n="dir_col_email">ID Emel USM</label>
+                            <div class="email-combo">
+                                <input type="text" id="dir-add-email" class="input-font-only" placeholder="contoh: ahmad">
+                                <span class="email-domain-tag">@usm.my</span>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label class="main-label" data-i18n="dir_col_ext">No. Sambungan / Fon (Pilihan)</label>
+                            <input type="text" id="dir-add-ext" class="input-font-only" placeholder="Contoh: 3284 / 04-6533284">
+                        </div>
+                        <button type="button" class="action-btn primary" onclick="addSingleStaffToDir()">
+                            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_staff">Simpan ke Direktori</span>
+                        </button>
+                    </div>
+
+                    <!-- Import Pukal -->
+                    <div class="widget-card">
+                        <div class="widget-title">
+                            <span data-i18n="dir_bulk_title">Import Pukal (Copy-Paste / CSV)</span>
+                            <i class="fa-solid fa-file-import"></i>
+                        </div>
+                        <p style="margin:0 0 10px 0; font-size:12.5px; color:var(--text-muted);" data-i18n="dir_bulk_desc">
+                            Anda boleh mengedit Google Sheet secara terus, atau tampal senarai staf daripada math.usm.my / Excel di sini untuk disimpan ke Google Sheets &amp; Firebase.
+                        </p>
+                        <textarea id="dir-bulk-input" rows="5" class="input-font-only" placeholder="Contoh format:&#10;Dr. Ahmad Bin Ali, ahmad@usm.my, 3284&#10;Pn. Siti Nurhaliza&#9;siti@usm.my&#9;3655"></textarea>
+                        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center;">
+                            <button type="button" class="action-btn primary" id="btn-bulk-import" onclick="bulkImportStaffDir()">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="btn_bulk_import">Import Staf</span>
+                            </button>
+                            <a href="https://math.usm.my/" target="_blank" rel="noopener noreferrer" class="action-btn" style="text-decoration:none;">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> math.usm.my
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Senarai Direktori Aktif -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
+                    <strong style="font-size:14px;" data-i18n="dir_list_title">Senarai Direktori Aktif</strong>
+                    <div class="search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="dir-search-input" placeholder="Cari staf dalam direktori..." oninput="renderAdminDirectoryTable()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="dir_col_name">Nama Penuh Staf</th>
+                                <th data-i18n="dir_col_email">Emel USM</th>
+                                <th data-i18n="dir_col_ext">No. Sambungan / Fon</th>
+                                <th data-i18n="dir_col_source">Sumber</th>
+                                <th style="width:90px;" data-i18n="col_action">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dir-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: DETAIL SLOT JADUAL -->
+    <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detailModal')">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 data-i18n="mod_detail">Butiran Tempahan</h3>
+                <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+            </div>
+            <div id="detail-modal-body" class="modal-body"></div>
+            <div id="detail-modal-foot" class="modal-foot"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT REKOD (ADMIN) -->
+    <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editModal')">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 data-i18n="mod_edit">Kemaskini Tempahan</h3>
+                <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label class="main-label" data-i18n="lbl_name">Nama Penempah / Tujuan</label>
+                    <input type="text" id="edit-nama" class="input-large">
+                </div>
+                <div class="form-group">
+                    <label class="main-label" data-i18n="lbl_day">Hari</label>
+                    <select id="edit-hari" class="input-large">
+                        <option value="Isnin">Isnin</option><option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option><option value="Khamis">Khamis</option>
+                        <option value="Jumaat">Jumaat</option><option value="Sabtu">Sabtu</option>
+                        <option value="Ahad">Ahad</option>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label class="main-label" data-i18n="lbl_start">Masa Mula</label>
+                        <select id="edit-mula" class="input-large"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="main-label" data-i18n="lbl_end">Masa Tamat</label>
+                        <select id="edit-tamat" class="input-large"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="action-btn" onclick="closeModal('editModal')" data-i18n="txt_cancel">Batal</button>
+                <button class="action-btn primary" onclick="saveEditBooking()"><i class="fa-solid fa-check"></i> <span data-i18n="btn_update">Simpan</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMAILJS (SANDARAN AUTOMATIK JIKA GAS BELUM DITETAPKAN) -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() { emailjs.init("Pl8KJKDGg7GZu15hv"); })();
+    </script>
+
+    <!-- FIREBASE + GOOGLE APPS SCRIPT HYBRID LOGIC (v5.2) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, setDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // ==========================================================
+        // 1. TAMPAL URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI
+        //    Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+        // ==========================================================
+        const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxIStQXPQ2cGwjTpf1xXuPxSa3C2q_chDwhB4vqUlAvzfqhp_0_tv--aqiqMJOeLp50/exec";
+
+        // ==========================================================
+        // 2. KONFIGURASI FIREBASE (BOOKINGPPSM)
+        // ==========================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyD7PaP_TGuZPL9gRIiQ7aLD6m9o4GVTumo",
+            authDomain: "bookingppsm.firebaseapp.com",
+            projectId: "bookingppsm",
+            storageBucket: "bookingppsm.firebasestorage.app",
+            messagingSenderId: "789367048782",
+            appId: "1:789367048782:web:c06ae914286d223817111f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const EMAIL_ADMIN_1 = "hazimanm@usm.my";
+        const EMAIL_ADMIN_2 = "hartini@usm.my";
+        const EMAILJS_SERVICE_ID = "service_vsjo5zg";
+        const EMAILJS_TEMPLATE_ID = "template_ba210rp";
+
+        const CREDENTIALS = {
+            user: { id: "mathusm", pass: "mathusm2026" },
+            admin: { id: "admin", pass: "mathe68" }
+        };
+
+        const THEME_KEY = "mathspace_theme";
+        const LANG_KEY = "mathspace_lang";
+
+        const DEFAULT_PPSM_DIRECTORY = [
+            { nama: "Haziman (Pegawai PPSM)", email: "hazimanm@usm.my", ext: "", source: "Sistem" },
+            { nama: "Hartini (Pegawai PPSM)", email: "hartini@usm.my", ext: "", source: "Sistem" }
+        ];
+
+        let tempahanList = [];
+        let staffDirectory = [];
+        let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ms';
+        let isDarkMode = localStorage.getItem(THEME_KEY) === 'dark';
+        let currentUserRole = '';
+        let currentSenaraiFilter = 'pending';
+        let matchedDirectoryStaff = null;
+
+        const hariList = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"];
+        const waktuList = [];
+
+        const bilikKategori = {
+            'tut': ["Bilik Tutorial 102 (Kapasiti: 60)", "Bilik Tutorial 105 (Kapasiti: 30)", "Bilik Tutorial 106 (Kapasiti: 30)"],
+            'lab': ["Makmal Alpha (Kapasiti: 60)", "Makmal Epsilon (Kapasiti: 40)", "Makmal Delta (Kapasiti: 40)"],
+            'fac': ["Bilik Seminar 107", "Bilik The Space"]
+        };
+        const allRooms = [...bilikKategori.tut, ...bilikKategori.lab, ...bilikKategori.fac];
+
+        const legacyRoomMap = {
+            "Bilik Tutorial 102": "Bilik Tutorial 102 (Kapasiti: 60)",
+            "Bilik Tutorial 105": "Bilik Tutorial 105 (Kapasiti: 30)",
+            "Bilik Tutorial 106": "Bilik Tutorial 106 (Kapasiti: 30)",
+            "Makmal Komputer 1": "Makmal Alpha (Kapasiti: 60)",
+            "Makmal 1": "Makmal Alpha (Kapasiti: 60)",
+            "Makmal Alpha": "Makmal Alpha (Kapasiti: 60)",
+            "Makmal Komputer 2": "Makmal Epsilon (Kapasiti: 40)",
+            "Makmal 2": "Makmal Epsilon (Kapasiti: 40)",
+            "Makmal Epsilon": "Makmal Epsilon (Kapasiti: 40)",
+            "Makmal Komputer 3": "Makmal Delta (Kapasiti: 40)",
+            "Makmal 3": "Makmal Delta (Kapasiti: 40)",
+            "Makmal Delta": "Makmal Delta (Kapasiti: 40)"
+        };
+        const normalizeRoomName = (name) => legacyRoomMap[name] || name;
+
+        const langDict = {
+            'ms': {
+                'brand_sub': 'Pusat Pengajian Sains Matematik, USM', 'nav_menu': 'Menu Utama',
+                'btn_login': 'Log Masuk Akses', 'btn_logout': 'Log Keluar',
+                'role_user': 'Mod Penempah', 'role_user_sub': 'Akses Standard',
+                'role_admin': 'Pentadbir (Admin)', 'role_admin_sub': 'Akses Penuh PPSM',
+                'gas_online': 'Google Sheets & Gmail Aktif', 'gas_fallback': 'Firebase + EmailJS',
+                'stat_total': 'Jumlah Tempahan', 'stat_sem': 'Tempahan Semester', 'stat_pending': 'Menunggu Kelulusan', 'stat_today': 'Aktif Hari Ini',
+                'tab_overview': 'Ringkasan', 'tab_book': 'Tempahan Baru', 'tab_sch': 'Papar Jadual', 'tab_list': 'Senarai Rekod', 'tab_dir': 'Direktori Staf PPSM',
+                'btn_review_pending': 'Semak Kelulusan', 'btn_sync_sheet': 'Segerak Google Sheets',
+                'sheets_sync_desc': 'Direktori ini disegerakkan secara langsung daripada Google Sheet <strong>Direktori_Staf</strong>. Kemaskini baris dalam Google Sheet akan dipaparkan serta-merta kepada semua penempah.',
+                'ov_title': 'Papan Pemuka Eksekutif', 'ov_split': 'Pecahan Jenis Tempahan', 'ov_util': 'Kadar Penggunaan Bilik',
+                'ov_avail': 'Semak Kekosongan Bilik Pantas', 'ov_today': 'Jadual Aktif Hari Ini', 'btn_check': 'Semak',
+                'txt_free': 'Kosong', 'txt_busy': 'Ditempah', 'txt_no_today': 'Tiada tempahan dijadualkan untuk hari ini.',
+                'form_title': 'Tempahan Baru', 'lbl_room': 'Pilih Kategori & Bilik',
+                'cat_pending': 'Menunggu Kelulusan', 'cat_tut': 'Bilik Tutorial', 'cat_lab': 'Makmal Komputer', 'cat_fac': 'Bilik Kemudahan',
+                'admin_note': 'Nota: Kategori ini hanya boleh ditempah melalui Pegawai Bertanggungjawab.',
+                'adhoc_note': 'Tempahan Ad-Hoc memerlukan kelulusan Admin terlebih dahulu. Emel pengesahan akan dihantar secara automatik ke emel @usm.my anda selepas diluluskan.',
+                'lbl_type': 'Jenis Tempahan', 'opt_sem': 'Semester (14 Minggu)', 'opt_adhoc': 'Ad-Hoc (Tarikh Tertentu)',
+                'lbl_date': 'Tarikh Pilihan', 'lbl_day': 'Hari', 'opt_day': '-- Pilih Hari --',
+                'day_mon': 'Isnin', 'day_tue': 'Selasa', 'day_wed': 'Rabu', 'day_thu': 'Khamis', 'day_fri': 'Jumaat', 'day_sat': 'Sabtu', 'day_sun': 'Ahad',
+                'lbl_start': 'Masa Mula', 'opt_start': '-- Pilih Masa --', 'lbl_end': 'Masa Tamat', 'opt_end': '-- Pilih Masa --',
+                'lbl_staff_name': 'Nama Staf / Penempah', 'lbl_purpose': 'Kod Kursus / Tujuan', 'lbl_name': 'Nama Penempah / Tujuan',
+                'lbl_email': 'Emel USM Staf (Automatik daripada Direktori PPSM)',
+                'email_matched': 'Dipadankan automatik dari Direktori PPSM:',
+                'email_manual': 'Tiada dalam direktori — akan menggunakan emel:',
+                'btn_save': 'Simpan Data Tempahan', 'btn_submit_approval': 'Hantar untuk Kelulusan Admin', 'btn_saving': 'Menyimpan...',
+                'sch_title': 'Jadual Penggunaan Bilik', 'btn_print': 'Cetak (MS Word)', 'flt_all': 'Semua Jenis',
+                'list_title': 'Senarai Rekod & Kelulusan', 'btn_delete_selected': 'Padam Terpilih',
+                'col_room': 'Bilik', 'col_name': 'Penempah & Emel', 'col_type': 'Kategori & Status', 'col_datetime': 'Tarikh & Masa (Penggunaan)',
+                'col_booked_on': 'Tarikh Ditempah', 'col_action': 'Tindakan',
+                'status_pending': 'Menunggu Kelulusan', 'status_approved': 'Diluluskan', 'status_rejected': 'Ditolak',
+                'btn_approve': 'Lulus', 'btn_reject': 'Tolak',
+                'dir_title': 'Direktori Staf & Fon PPSM', 'dir_add_one': 'Tambah Staf Pantas',
+                'dir_col_name': 'Nama Penuh Staf', 'dir_col_email': 'Emel USM', 'dir_col_ext': 'No. Sambungan / Fon', 'dir_col_source': 'Sumber',
+                'btn_add_staff': 'Simpan ke Direktori', 'dir_bulk_title': 'Import Pukal (Copy-Paste / CSV)',
+                'dir_bulk_desc': 'Anda boleh mengedit Google Sheet secara terus, atau tampal senarai staf daripada math.usm.my / Excel di sini untuk disimpan ke Google Sheets & Firebase.',
+                'btn_bulk_import': 'Import Staf', 'dir_list_title': 'Senarai Direktori Aktif',
+                'status_load': 'Memuat turun data terkini...', 'status_fail': 'Gagal menyambung ke pangkalan data.',
+                'th_day_time': 'Hari / Masa', 'txt_cancel': 'Batal', 'txt_edit': 'Edit', 'txt_sem_badge': 'Semester', 'txt_cap': 'Kapasiti',
+                'txt_empty': 'Tiada rekod ditemui.', 'mod_detail': 'Butiran Tempahan', 'mod_edit': 'Kemaskini Tempahan', 'btn_update': 'Simpan',
+                'slot_ok': 'Slot tersedia untuk ditempah.', 'slot_clash': 'Pertindihan dikesan! Bilik telah ditempah pada slot ini.',
+                'alert_room': 'Sila buat pilihan bilik.', 'alert_date': 'Sila tetapkan tarikh.', 'alert_day': 'Sila pilih hari.',
+                'alert_time': 'Sila tetapkan masa mula dan tamat.', 'alert_logic': 'Ralat: Masa tamat mestilah lebih lewat.',
+                'alert_name': 'Sila masukkan nama staf / penempah.', 'alert_email': 'Sila pilih nama daripada direktori atau masukkan ID emel @usm.my anda.',
+                'alert_overlap': 'Ralat: Bilik telah ditempah pada slot tersebut.',
+                'alert_success': 'Tempahan direkodkan & emel notifikasi dihantar.',
+                'alert_pending_sent': 'Permohonan Ad-Hoc dihantar! Menunggu kelulusan Admin. Emel pengesahan akan dihantar selepas diluluskan.',
+                'alert_approved': 'Tempahan diluluskan & emel pengesahan telah dihantar kepada staf!',
+                'alert_rejected': 'Tempahan ditolak & emel pemakluman telah dihantar kepada staf.',
+                'alert_updated': 'Rekod berjaya dikemaskini.', 'alert_err': 'Ralat sistem berlaku.',
+                'del_success': 'Rekod berjaya dipadam.', 'del_fail': 'Akses Ditolak.',
+                'err_login': 'ID Pengguna atau Kata Laluan salah!', 'prompt_logout': 'Adakah anda pasti mahu log keluar?',
+                'prompt_approve': 'Luluskan tempahan Ad-Hoc ini dan hantar emel pengesahan kepada staf?',
+                'prompt_reject_reason': 'Masukkan sebab penolakan (pilihan) untuk dimaklumkan kepada staf:',
+                'prompt_delete_one': 'Adakah anda pasti mahu memadam tempahan ini?', 'prompt_delete_multi': 'Adakah anda pasti mahu memadam rekod-rekod yang dipilih?'
+            },
+            'en': {
+                'brand_sub': 'School of Mathematical Sciences, USM', 'nav_menu': 'Main Menu',
+                'btn_login': 'Login Access', 'btn_logout': 'Logout',
+                'role_user': 'Booker Mode', 'role_user_sub': 'Standard Access',
+                'role_admin': 'Administrator', 'role_admin_sub': 'Full PPSM Access',
+                'gas_online': 'Google Sheets & Gmail Active', 'gas_fallback': 'Firebase + EmailJS',
+                'stat_total': 'Total Bookings', 'stat_sem': 'Semester Bookings', 'stat_pending': 'Pending Approval', 'stat_today': 'Active Today',
+                'tab_overview': 'Overview', 'tab_book': 'New Booking', 'tab_sch': 'View Schedule', 'tab_list': 'Booking Records', 'tab_dir': 'PPSM Staff Directory',
+                'btn_review_pending': 'Review Pending', 'btn_sync_sheet': 'Sync Google Sheets',
+                'sheets_sync_desc': 'This directory syncs live from your Google Sheet <strong>Direktori_Staf</strong>. Updating rows in Google Sheets reflects immediately for all users.',
+                'ov_title': 'Executive Dashboard', 'ov_split': 'Booking Type Split', 'ov_util': 'Room Utilization',
+                'ov_avail': 'Quick Room Availability Checker', 'ov_today': "Today's Active Schedule", 'btn_check': 'Check',
+                'txt_free': 'Available', 'txt_busy': 'Occupied', 'txt_no_today': 'No bookings scheduled for today.',
+                'form_title': 'New Booking', 'lbl_room': 'Select Category & Room',
+                'cat_pending': 'Pending Approval', 'cat_tut': 'Tutorial Room', 'cat_lab': 'Computer Lab', 'cat_fac': 'Facility Room',
+                'admin_note': 'Note: This category can only be booked through Officer Incharge.',
+                'adhoc_note': 'Ad-Hoc bookings require Admin approval. A confirmation email will be sent automatically to your @usm.my email once approved.',
+                'lbl_type': 'Booking Type', 'opt_sem': 'Semester (14 Weeks)', 'opt_adhoc': 'Ad-Hoc (Specific Date)',
+                'lbl_date': 'Select Date', 'lbl_day': 'Day', 'opt_day': '-- Select Day --',
+                'day_mon': 'Monday', 'day_tue': 'Tuesday', 'day_wed': 'Wednesday', 'day_thu': 'Thursday', 'day_fri': 'Friday', 'day_sat': 'Saturday', 'day_sun': 'Sunday',
+                'lbl_start': 'Start Time', 'opt_start': '-- Select Time --', 'lbl_end': 'End Time', 'opt_end': '-- Select Time --',
+                'lbl_staff_name': 'Staff / Booker Name', 'lbl_purpose': 'Course Code / Purpose', 'lbl_name': 'Booker Name / Purpose',
+                'lbl_email': 'USM Staff Email (Auto from PPSM Directory)',
+                'email_matched': 'Auto-matched from PPSM Directory:',
+                'email_manual': 'Not in directory yet — will use email:',
+                'btn_save': 'Submit Booking', 'btn_submit_approval': 'Submit for Admin Approval', 'btn_saving': 'Processing...',
+                'sch_title': 'Room Schedule', 'btn_print': 'Print (MS Word)', 'flt_all': 'All Types',
+                'list_title': 'Booking Records & Approvals', 'btn_delete_selected': 'Delete Selected',
+                'col_room': 'Room', 'col_name': 'Booker & Email', 'col_type': 'Category & Status', 'col_datetime': 'Date & Time (Usage)',
+                'col_booked_on': 'Date of Booking', 'col_action': 'Action',
+                'status_pending': 'Pending Approval', 'status_approved': 'Approved', 'status_rejected': 'Rejected',
+                'btn_approve': 'Approve', 'btn_reject': 'Reject',
+                'dir_title': 'PPSM Staff & Phone Directory', 'dir_add_one': 'Quick Add Staff',
+                'dir_col_name': 'Full Staff Name', 'dir_col_email': 'USM Email', 'dir_col_ext': 'Extension / Phone', 'dir_col_source': 'Source',
+                'btn_add_staff': 'Save to Directory', 'dir_bulk_title': 'Bulk Import (Copy-Paste / CSV)',
+                'dir_bulk_desc': 'You can edit the Google Sheet directly, or paste the staff list from math.usm.my / Excel here to save to Google Sheets & Firebase.',
+                'btn_bulk_import': 'Import Staff', 'dir_list_title': 'Active Directory List',
+                'status_load': 'Fetching latest data...', 'status_fail': 'Database connection failed.',
+                'th_day_time': 'Day / Time', 'txt_cancel': 'Delete', 'txt_edit': 'Edit', 'txt_sem_badge': 'Semester', 'txt_cap': 'Capacity',
+                'txt_empty': 'No records found.', 'mod_detail': 'Booking Details', 'mod_edit': 'Edit Booking', 'btn_update': 'Save',
+                'slot_ok': 'Slot is available for booking.', 'slot_clash': 'Conflict detected! Room is already booked for this slot.',
+                'alert_room': 'Please select a room.', 'alert_date': 'Please define a date.', 'alert_day': 'Please select a day.',
+                'alert_time': 'Please set start and end time.', 'alert_logic': 'Error: End time must be later.',
+                'alert_name': 'Please enter staff / booker name.', 'alert_email': 'Please select a staff name from the directory or enter your @usm.my email ID.',
+                'alert_overlap': 'Conflict: Room is already booked.',
+                'alert_success': 'Booking recorded & notification email sent.',
+                'alert_pending_sent': 'Ad-Hoc request submitted! Pending Admin approval. Confirmation email will be sent once approved.',
+                'alert_approved': 'Booking approved & confirmation email sent to staff!',
+                'alert_rejected': 'Booking rejected & notification sent to staff.',
+                'alert_updated': 'Record updated successfully.', 'alert_err': 'System error occurred.',
+                'del_success': 'Record deleted successfully.', 'del_fail': 'Access Denied.',
+                'err_login': 'Invalid Username or Password!', 'prompt_logout': 'Are you sure you want to logout?',
+                'prompt_approve': 'Approve this Ad-Hoc booking and send confirmation email to staff?',
+                'prompt_reject_reason': 'Enter rejection reason (optional) to notify the staff:',
+                'prompt_delete_one': 'Are you sure you want to delete this booking?', 'prompt_delete_multi': 'Are you sure you want to delete the selected records?'
+            }
+        };
+
+        const mapHari = { 'Isnin': 'day_mon', 'Selasa': 'day_tue', 'Rabu': 'day_wed', 'Khamis': 'day_thu', 'Jumaat': 'day_fri', 'Sabtu': 'day_sat', 'Ahad': 'day_sun' };
+        const jsDayToMalay = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+
+        function isGasConfigured() {
+            return typeof GAS_WEBAPP_URL === 'string' && GAS_WEBAPP_URL.trim().startsWith('https://script.google.com/macros/s/');
+        }
+
+        function updateGasBadge() {
+            const dot = document.getElementById('gas-status-dot');
+            const lbl = document.getElementById('gas-status-label');
+            const trans = langDict[currentLang];
+            if (!dot || !lbl) return;
+            if (isGasConfigured()) {
+                dot.className = 'sync-dot online';
+                lbl.textContent = trans.gas_online;
+            } else {
+                dot.className = 'sync-dot';
+                lbl.textContent = trans.gas_fallback;
+            }
+        }
+
+        function jsonpFetch(url) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'mathSpaceCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => { cleanup(); reject(new Error('GAS timeout')); }, 15000);
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+                window[cbName] = (data) => { cleanup(); resolve(data); };
+                const sep = url.includes('?') ? '&' : '?';
+                script.src = `${url}${sep}callback=${cbName}`;
+                script.onerror = () => { cleanup(); reject(new Error('GAS JSONP load error')); };
+                document.body.appendChild(script);
+            });
+        }
+
+        async function postToGas(payload) {
+            if (!isGasConfigured()) return { ok: false, skipped: true };
+            try {
+                const resp = await fetch(GAS_WEBAPP_URL.trim(), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const txt = await resp.text();
+                try {
+                    const parsed = JSON.parse(txt);
+                    return { ok: parsed.status === 'ok', data: parsed };
+                } catch {
+                    return { ok: resp.ok };
+                }
+            } catch (err) {
+                console.error('GAS POST error:', err);
+                return { ok: false, error: err.message };
+            }
+        }
+
+        function generateToken() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+            let out = '';
+            for (let i = 0; i < 24; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function cleanStaffId(raw) {
+            const val = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+            if (!val) return '';
+            if (val.endsWith('@usm.my')) return val.slice(0, -7);
+            return val.split('@')[0];
+        }
+
+        function getBookingStatus(t) {
+            return t.status || 'Approved';
+        }
+
+        function applyDarkMode() {
+            document.documentElement.classList.toggle('dark', isDarkMode);
+            document.querySelectorAll('.dark-toggle-icon').forEach(icon => {
+                icon.className = isDarkMode ? 'fa-solid fa-sun dark-toggle-icon' : 'fa-solid fa-moon dark-toggle-icon';
+                icon.style.color = isDarkMode ? '#fbbf24' : '';
+            });
+        }
+        window.toggleDarkMode = function() {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem(THEME_KEY, isDarkMode ? 'dark' : 'light');
+            applyDarkMode();
+        };
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-xmark' : 'fa-circle-check'}" style="color:${isError ? '#f43f5e' : '#10b981'}; font-size:16px;"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 4200);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const opts = { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('clock-text').innerText = now.toLocaleDateString(currentLang === 'ms' ? 'ms-MY' : 'en-MY', opts);
+        }
+        setInterval(updateClock, 1000);
+
+        function format12Hour(hour) {
+            hour = parseInt(hour, 10);
+            return hour === 12 ? "12:00 PM" : hour > 12 ? (hour - 12) + ":00 PM" : hour + ":00 AM";
+        }
+        for (let i = 8; i <= 21; i++) {
+            waktuList.push({ valMula: i, valTamat: i + 1, labelMula: format12Hour(i), labelTamat: format12Hour(i + 1), labelSlot: `${format12Hour(i)} - ${format12Hour(i + 1)}` });
+        }
+
+        // --- PPSM DIRECTORY: GOOGLE SHEETS (PRIMARY) + FIREBASE (BACKUP) ---
+        async function loadStaffDirectory(showFeedback = false) {
+            const map = new Map();
+            DEFAULT_PPSM_DIRECTORY.forEach(s => {
+                const key = cleanStaffId(s.email);
+                if (key) map.set(key, { id: key, nama: s.nama, email: `${key}@usm.my`, ext: s.ext || '', source: 'Sistem' });
+            });
+
+            // 1. Muat daripada koleksi sandaran Firebase `staf_ppsm`
+            try {
+                const snap = await getDocs(collection(db, "staf_ppsm"));
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    const key = cleanStaffId(d.email || docSnap.id);
+                    if (key) {
+                        map.set(key, {
+                            id: docSnap.id,
+                            nama: d.nama || key,
+                            email: `${key}@usm.my`,
+                            ext: d.ext || '',
+                            source: 'Firebase'
+                        });
+                    }
+                });
+            } catch (e) {
+                console.log("Firestore directory note:", e);
+            }
+
+            // 2. Muat daripada Google Sheet (`Direktori_Staf`) — diutamakan
+            let sheetsLoaded = 0;
+            if (isGasConfigured()) {
+                try {
+                    const res = await jsonpFetch(`${GAS_WEBAPP_URL.trim()}?action=getStaff`);
+                    if (res && res.status === 'ok' && Array.isArray(res.data)) {
+                        res.data.forEach(s => {
+                            const key = cleanStaffId(s.email);
+                            if (key) {
+                                map.set(key, {
+                                    id: key,
+                                    nama: s.nama || key,
+                                    email: `${key}@usm.my`,
+                                    ext: s.ext || '',
+                                    source: 'Google Sheets'
+                                });
+                                sheetsLoaded++;
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.log("Google Sheets directory note:", e);
+                }
+            }
+
+            staffDirectory = Array.from(map.values()).sort((a, b) => a.nama.localeCompare(b.nama));
+            renderAdminDirectoryTable();
+            if (showFeedback) {
+                showToast(isGasConfigured()
+                    ? (currentLang === 'ms' ? `Berjaya segerak ${sheetsLoaded} rekod staf daripada Google Sheets.` : `Synced ${sheetsLoaded} staff records from Google Sheets.`)
+                    : (currentLang === 'ms' ? `Direktori dimuatkan (${staffDirectory.length} staf).` : `Directory loaded (${staffDirectory.length} staff).`));
+            }
+        }
+
+        window.syncDirectoryNow = () => loadStaffDirectory(true);
+        window.refreshAllData = () => { loadStaffDirectory(false); window.muatTurunData(); };
+
+        function updateEmailMatchBadge() {
+            const box = document.getElementById('emailMatchStatus');
+            const emailIdVal = cleanStaffId(document.getElementById('emailId').value);
+            const trans = langDict[currentLang];
+            if (!emailIdVal) {
+                box.innerHTML = '';
+                return;
+            }
+            const fullEmail = `${emailIdVal}@usm.my`;
+            if (matchedDirectoryStaff && cleanStaffId(matchedDirectoryStaff.email) === emailIdVal) {
+                const extInfo = matchedDirectoryStaff.ext ? ` (Ext: ${escapeHTML(matchedDirectoryStaff.ext)})` : '';
+                box.innerHTML = `<span class="email-status-pill matched"><i class="fa-solid fa-circle-check"></i> ${trans.email_matched} <strong>${escapeHTML(fullEmail)}</strong>${extInfo}</span>`;
+            } else {
+                box.innerHTML = `<span class="email-status-pill manual"><i class="fa-solid fa-envelope"></i> ${trans.email_manual} <strong>${escapeHTML(fullEmail)}</strong></span>`;
+            }
+        }
+
+        window.onStaffNameInput = function() {
+            const input = document.getElementById('namaStaf');
+            const listEl = document.getElementById('staffAutocompleteList');
+            const q = input.value.trim().toLowerCase();
+
+            if (!q) {
+                listEl.classList.remove('open');
+                matchedDirectoryStaff = null;
+                updateEmailMatchBadge();
+                return;
+            }
+
+            const matches = staffDirectory.filter(s =>
+                s.nama.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) || (s.ext && s.ext.includes(q))
+            ).slice(0, 8);
+
+            const exact = matches.find(s => s.nama.toLowerCase() === q);
+            if (exact) {
+                matchedDirectoryStaff = exact;
+                document.getElementById('emailId').value = cleanStaffId(exact.email);
+                updateEmailMatchBadge();
+            } else if (matches.length === 1 && q.length >= 4) {
+                matchedDirectoryStaff = matches[0];
+                document.getElementById('emailId').value = cleanStaffId(matches[0].email);
+                updateEmailMatchBadge();
+            }
+
+            if (matches.length === 0) {
+                listEl.classList.remove('open');
+                return;
+            }
+
+            listEl.innerHTML = matches.map(s => `
+                <div class="autocomplete-item" onmousedown="pickStaffFromAutocomplete('${escapeHTML(s.id).replace(/'/g, "\\'")}')">
+                    <div>
+                        <div class="ac-name">${escapeHTML(s.nama)}</div>
+                        <div class="ac-email"><i class="fa-regular fa-envelope"></i> ${escapeHTML(s.email)}</div>
+                    </div>
+                    ${s.ext ? `<span class="ac-ext"><i class="fa-solid fa-phone"></i> ${escapeHTML(s.ext)}</span>` : ''}
+                </div>
+            `).join('');
+            listEl.classList.add('open');
+        };
+
+        window.pickStaffFromAutocomplete = function(staffId) {
+            const found = staffDirectory.find(s => s.id === staffId);
+            if (!found) return;
+            matchedDirectoryStaff = found;
+            document.getElementById('namaStaf').value = found.nama;
+            document.getElementById('emailId').value = cleanStaffId(found.email);
+            document.getElementById('staffAutocompleteList').classList.remove('open');
+            updateEmailMatchBadge();
+        };
+
+        window.onManualEmailInput = function() {
+            const val = cleanStaffId(document.getElementById('emailId').value);
+            if (!matchedDirectoryStaff || cleanStaffId(matchedDirectoryStaff.email) !== val) {
+                matchedDirectoryStaff = staffDirectory.find(s => cleanStaffId(s.email) === val) || null;
+            }
+            updateEmailMatchBadge();
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.autocomplete-wrap')) {
+                document.getElementById('staffAutocompleteList')?.classList.remove('open');
+            }
+        });
+
+        // Admin Directory CRUD (Sync to Google Sheets + Firebase)
+        window.addSingleStaffToDir = async function() {
+            if (currentUserRole !== 'admin') return;
+            const nama = document.getElementById('dir-add-name').value.trim();
+            const key = cleanStaffId(document.getElementById('dir-add-email').value);
+            const ext = document.getElementById('dir-add-ext').value.trim();
+            if (!nama || !key) return showToast(currentLang === 'ms' ? 'Sila masukkan nama dan ID emel staf.' : 'Please enter staff name and email ID.', true);
+
+            try {
+                const staffObj = { nama, email: `${key}@usm.my`, ext };
+                await setDoc(doc(db, "staf_ppsm", key), staffObj);
+                if (isGasConfigured()) {
+                    await postToGas({ action: 'addStaffBatch', staffList: [staffObj] });
+                }
+                document.getElementById('dir-add-name').value = '';
+                document.getElementById('dir-add-email').value = '';
+                document.getElementById('dir-add-ext').value = '';
+                showToast(currentLang === 'ms' ? `Staf ${nama} disimpan ke direktori!` : `Staff ${nama} saved to directory!`);
+                await loadStaffDirectory(false);
+            } catch (e) {
+                console.error(e);
+                showToast(langDict[currentLang].alert_err, true);
+            }
+        };
+
+        window.bulkImportStaffDir = async function() {
+            if (currentUserRole !== 'admin') return;
+            const rawText = document.getElementById('dir-bulk-input').value.trim();
+            if (!rawText) return showToast(currentLang === 'ms' ? 'Sila tampal senarai staf terlebih dahulu.' : 'Please paste a staff list first.', true);
+
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const emailRegex = /([a-zA-Z0-9._%+-]+)@usm\.my/i;
+            const parsed = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const match = line.match(emailRegex);
+                if (!match) continue;
+                const fullEmail = match[0].toLowerCase();
+                const key = cleanStaffId(fullEmail);
+
+                let before = line.slice(0, match.index).replace(/[\t,;|:-]+$/g, '').trim();
+                let after = line.slice(match.index + match[0].length).replace(/^[\t,;|:-]+/g, '').trim();
+                let nama = before;
+                let ext = '';
+
+                const extMatch = (after + ' ' + before).match(/(?:04-?\d{7}|\b\d{4,5}\b)/);
+                if (extMatch) {
+                    ext = extMatch[0];
+                    nama = nama.replace(ext, '').replace(/[\t,;|:-]+$/g, '').trim();
+                }
+
+                if (!nama && i > 0) {
+                    const prev = lines[i - 1];
+                    if (!emailRegex.test(prev) && !/^https?:/i.test(prev) && !/^\d+$/.test(prev)) {
+                        nama = prev.replace(/^(Email|E-mel|Tel|Ext|Phone)\s*[:\-]?\s*/i, '').trim();
+                    }
+                }
+                if (!nama) nama = key;
+                parsed.push({ key, nama, email: `${key}@usm.my`, ext });
+            }
+
+            if (parsed.length === 0) {
+                return showToast(currentLang === 'ms' ? 'Tiada alamat emel @usm.my ditemui dalam teks yang ditampal.' : 'No @usm.my email addresses detected in pasted text.', true);
+            }
+
+            const btn = document.getElementById('btn-bulk-import');
+            btn.disabled = true;
+            try {
+                await Promise.all(parsed.map(p => setDoc(doc(db, "staf_ppsm", p.key), { nama: p.nama, email: p.email, ext: p.ext })));
+                if (isGasConfigured()) {
+                    await postToGas({ action: 'addStaffBatch', staffList: parsed.map(p => ({ nama: p.nama, email: p.email, ext: p.ext })) });
+                }
+                document.getElementById('dir-bulk-input').value = '';
+                showToast(currentLang === 'ms' ? `Berjaya mengimport ${parsed.length} staf PPSM!` : `Successfully imported ${parsed.length} PPSM staff!`);
+                await loadStaffDirectory(false);
+            } catch (e) {
+                console.error(e);
+                showToast(langDict[currentLang].alert_err, true);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.deleteStaffFromDir = async function(staffId, email) {
+            if (currentUserRole !== 'admin') return;
+            if (!confirm(currentLang === 'ms' ? 'Padam staf ini daripada direktori?' : 'Remove this staff from directory?')) return;
+            try {
+                await deleteDoc(doc(db, "staf_ppsm", staffId)).catch(() => {});
+                if (isGasConfigured() && email) {
+                    await postToGas({ action: 'deleteStaff', email });
+                }
+                showToast(langDict[currentLang].del_success);
+                await loadStaffDirectory(false);
+            } catch (e) {
+                console.error(e);
+                showToast(langDict[currentLang].alert_err, true);
+            }
+        };
+
+        window.renderAdminDirectoryTable = function() {
+            const tbody = document.getElementById('dir-table-body');
+            const badge = document.getElementById('dir-count-badge');
+            if (!tbody) return;
+            if (badge) badge.innerText = `${staffDirectory.length} ${currentLang === 'ms' ? 'Staf' : 'Staff'}`;
+            const q = (document.getElementById('dir-search-input')?.value || '').trim().toLowerCase();
+            const list = staffDirectory.filter(s =>
+                !q || s.nama.toLowerCase().includes(q) || s.email.toLowerCase().includes(q) || (s.ext && s.ext.includes(q))
+            );
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:26px;">${langDict[currentLang].txt_empty}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(s => `
+                <tr>
+                    <td><strong>${escapeHTML(s.nama)}</strong></td>
+                    <td style="color:var(--primary-mid); font-weight:600;">${escapeHTML(s.email)}</td>
+                    <td>${escapeHTML(s.ext || '-')}</td>
+                    <td><span class="badge ${s.source === 'Google Sheets' ? 'badge-approved' : 'badge-sem'}">${escapeHTML(s.source || 'Firebase')}</span></td>
+                    <td><button class="btn-batal" onclick="deleteStaffFromDir('${escapeHTML(s.id).replace(/'/g, "\\'")}', '${escapeHTML(s.email).replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `).join('');
+        };
+
+        // --- INIT ---
+        window.onload = function() {
+            applyDarkMode();
+            window.changeLang(currentLang);
+            updateGasBadge();
+            updateClock();
+            ['masaMula', 'avail-start', 'edit-mula'].forEach(id => {
+                const el = document.getElementById(id);
+                waktuList.forEach(w => el.add(new Option(w.labelMula, w.valMula)));
+            });
+            ['masaTamat', 'avail-end', 'edit-tamat'].forEach(id => {
+                const el = document.getElementById(id);
+                for (let i = 9; i <= 22; i++) el.add(new Option(format12Hour(i), i));
+            });
+            document.getElementById('avail-day').value = jsDayToMalay[new Date().getDay()];
+            document.getElementById('avail-start').value = "9";
+            document.getElementById('avail-end').value = "10";
+        };
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function bersihkanRekodLama(data, docId) {
+            if (data.jenis === "Ad-Hoc" && data.tarikh && data.tarikh < getTodayStr()) {
+                deleteDoc(doc(db, "tempahan", docId)).catch(e => console.log("Auto-cleanup:", e));
+                return true;
+            }
+            return false;
+        }
+
+        function updateRoleBanner() {
+            const trans = langDict[currentLang];
+            if (currentUserRole === 'admin') {
+                document.getElementById('display-role-name').innerText = trans.role_admin;
+                document.getElementById('display-role-sub').innerText = trans.role_admin_sub;
+                document.getElementById('user-avatar-icon').className = "fa-solid fa-user-shield";
+            } else {
+                document.getElementById('display-role-name').innerText = trans.role_user;
+                document.getElementById('display-role-sub').innerText = trans.role_user_sub;
+                document.getElementById('user-avatar-icon').className = "fa-solid fa-user";
+            }
+        }
+
+        window.logMasuk = function() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            const trans = langDict[currentLang];
+
+            if (user === CREDENTIALS.user.id && pass === CREDENTIALS.user.pass) {
+                currentUserRole = 'user';
+                document.getElementById('login-overlay').style.display = 'none';
+                document.querySelector('.app-layout').style.display = 'flex';
+                document.getElementById('btnTab3').style.display = 'none';
+                document.getElementById('btnTabDir').style.display = 'none';
+                document.getElementById('emailStafGroup').style.display = 'block';
+                document.getElementById('admin-pending-banner').style.display = 'none';
+                document.querySelectorAll('.admin-note').forEach(el => el.style.display = 'flex');
+                document.querySelectorAll('#cat-lab .room-card, #cat-fac .room-card').forEach(el => el.classList.add('disabled-room'));
+                switchRoomTab('cat-tut', document.getElementById('btn-cat-tut'));
+                updateRoleBanner();
+                updateGasBadge();
+                window.toggleDate();
+                loadStaffDirectory(false);
+                window.muatTurunData();
+            } else if (user === CREDENTIALS.admin.id && pass === CREDENTIALS.admin.pass) {
+                currentUserRole = 'admin';
+                document.getElementById('login-overlay').style.display = 'none';
+                document.querySelector('.app-layout').style.display = 'flex';
+                document.getElementById('btnTab3').style.display = 'flex';
+                document.getElementById('btnTabDir').style.display = 'flex';
+                document.getElementById('emailStafGroup').style.display = 'none';
+                document.querySelectorAll('.admin-note').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.room-card').forEach(el => el.classList.remove('disabled-room'));
+                updateRoleBanner();
+                updateGasBadge();
+                window.toggleDate();
+                loadStaffDirectory(false);
+                window.muatTurunData();
+            } else {
+                showToast(trans.err_login, true);
+            }
+        };
+
+        window.logKeluar = function() {
+            const trans = langDict[currentLang];
+            if (confirm(trans.prompt_logout)) {
+                currentUserRole = '';
+                matchedDirectoryStaff = null;
+                document.getElementById('login-user').value = "";
+                document.getElementById('login-pass').value = "";
+                document.getElementById('emailStafGroup').style.display = 'none';
+                document.getElementById('btnTabDir').style.display = 'none';
+                document.getElementById('admin-pending-banner').style.display = 'none';
+                document.querySelector('.app-layout').style.display = 'none';
+                document.getElementById('login-overlay').style.display = 'flex';
+                document.getElementById('btnTab0').click();
+            }
+        };
+
+        window.changeLang = function(lang) {
+            currentLang = lang;
+            localStorage.setItem(LANG_KEY, lang);
+            document.documentElement.lang = lang;
+            document.querySelectorAll('.btn-lang-ms').forEach(b => b.classList.toggle('active-lang', lang === 'ms'));
+            document.querySelectorAll('.btn-lang-en').forEach(b => b.classList.toggle('active-lang', lang === 'en'));
+
+            const trans = langDict[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (trans[key]) el.innerHTML = trans[key];
+            });
+            document.querySelectorAll('[data-cap]').forEach(el => {
+                el.innerText = `${trans.txt_cap}: ${el.getAttribute('data-cap')}`;
+            });
+
+            document.getElementById('login-user').placeholder = lang === 'ms' ? 'ID Pengguna' : 'User ID';
+            document.getElementById('login-pass').placeholder = lang === 'ms' ? 'Kata Laluan' : 'Password';
+            document.getElementById('namaStaf').placeholder = lang === 'ms' ? 'Taip nama staf PPSM untuk carian automatik...' : 'Type PPSM staff name for auto-lookup...';
+            document.getElementById('tujuan').placeholder = lang === 'ms' ? 'Contoh: MAT111 / Mesyuarat / Seminar' : 'Example: MAT111 / Meeting / Seminar';
+            document.getElementById('emailId').placeholder = lang === 'ms' ? 'Diisi automatik apabila nama dipilih (atau taip ID staf)' : 'Auto-filled when name is selected (or type staff ID)';
+            document.getElementById('search-input').placeholder = lang === 'ms' ? 'Cari penempah / emel / bilik...' : 'Search booker / email / room...';
+
+            updateGasBadge();
+            if (currentUserRole) {
+                updateRoleBanner();
+                window.toggleDate();
+            }
+            updateEmailMatchBadge();
+            updateClock();
+            renderAdminDirectoryTable();
+            if (tempahanList.length > 0) { renderOverview(); renderTable(); renderSenarai(); }
+        };
+
+        window.openTab = function(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tabs button').forEach(btn => btn.classList.remove('active-tab'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active-tab');
+            if (tabId === 'overviewTab') renderOverview();
+            if (tabId === 'direktoriTab') loadStaffDirectory(false);
+            if (tabId === 'jadualTab' || tabId === 'senaraiTab') window.muatTurunData();
+        };
+
+        window.jumpToPendingApprovals = function() {
+            document.getElementById('btnTab3').click();
+            switchSenaraiTab('pending', document.getElementById('s-btn-pending'));
+        };
+
+        window.switchRoomTab = function(tabId, btnElement) {
+            document.querySelectorAll('#borangTab .room-options').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('#borangTab .sub-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+            document.querySelectorAll('input[name="bilik"]').forEach(r => r.checked = false);
+            liveConflictCheck();
+        };
+
+        window.switchJadualTab = function(tabId, btnElement) {
+            document.querySelectorAll('#jadualTab .jadual-cat-group').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('#jadualTab .j-sub-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        };
+
+        window.switchSenaraiTab = function(filterKey, btnElement) {
+            document.querySelectorAll('#senaraiTab .s-sub-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            currentSenaraiFilter = filterKey;
+            renderSenarai();
+        };
+
+        window.toggleDate = function() {
+            const adhoc = document.getElementById("jenisAdhoc").checked;
+            document.getElementById("dateGroup").style.display = adhoc ? "block" : "none";
+            const hariDropdown = document.getElementById("hari");
+            hariDropdown.disabled = adhoc;
+            if (adhoc) window.syncHari();
+
+            const needsApproval = adhoc && currentUserRole === 'user';
+            document.getElementById("adhoc-approval-note").style.display = needsApproval ? "flex" : "none";
+            const trans = langDict[currentLang];
+            const btnTxt = document.getElementById("btn-simpan-text");
+            if (btnTxt) btnTxt.innerText = needsApproval ? trans.btn_submit_approval : trans.btn_save;
+        };
+
+        window.syncHari = function() {
+            const tarikhVal = document.getElementById("tarikh").value;
+            if (tarikhVal) document.getElementById("hari").value = jsDayToMalay[new Date(tarikhVal).getDay()];
+        };
+
+        function checkOverlap(bilik, hari, masaMula, masaTamat, jenis, tarikh, ignoreId = null) {
+            return tempahanList.some(t => {
+                if (ignoreId && t.id === ignoreId) return false;
+                if (getBookingStatus(t) === 'Rejected') return false;
+                if (normalizeRoomName(t.bilik) === bilik && t.hari === hari) {
+                    const timeClash = (parseInt(masaMula) < parseInt(t.masaTamat)) && (parseInt(masaTamat) > parseInt(t.masaMula));
+                    if (timeClash) {
+                        if (jenis === "Semester" || t.jenis === "Semester") return true;
+                        if (jenis === "Ad-Hoc" && t.jenis === "Ad-Hoc") return (t.tarikh === tarikh);
+                    }
+                }
+                return false;
+            });
+        }
+
+        window.liveConflictCheck = function() {
+            const banner = document.getElementById('conflict-banner');
+            const bilikObj = document.querySelector('input[name="bilik"]:checked');
+            const hari = document.getElementById('hari').value;
+            const masaMula = document.getElementById('masaMula').value;
+            const masaTamat = document.getElementById('masaTamat').value;
+            const jenis = document.querySelector('input[name="jenis"]:checked').value;
+            const tarikh = document.getElementById('tarikh').value;
+            const trans = langDict[currentLang];
+
+            if (!bilikObj || !hari || !masaMula || !masaTamat || parseInt(masaMula) >= parseInt(masaTamat)) {
+                banner.className = 'conflict-banner';
+                return;
+            }
+            const clash = checkOverlap(bilikObj.value, hari, masaMula, masaTamat, jenis, tarikh);
+            if (clash) {
+                banner.className = 'conflict-banner clash';
+                banner.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>${trans.slot_clash}</span>`;
+            } else {
+                banner.className = 'conflict-banner ok';
+                banner.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${trans.slot_ok}</span>`;
+            }
+        };
+
+        // --- SUBMIT BOOKING (FIREBASE + GAS GMAIL WITH 1-CLICK APPROVAL LINK) ---
+        window.simpanTempahan = async function() {
+            const bilikObj = document.querySelector('input[name="bilik"]:checked');
+            const bilik = bilikObj ? bilikObj.value : "";
+            const jenis = document.querySelector('input[name="jenis"]:checked').value;
+            const tarikh = document.getElementById("tarikh").value;
+            const hari = document.getElementById("hari").value;
+            const masaMula = document.getElementById("masaMula").value;
+            const masaTamat = document.getElementById("masaTamat").value;
+            const staffName = document.getElementById("namaStaf").value.trim();
+            const tujuan = document.getElementById("tujuan").value.trim();
+            const nama = tujuan ? `${tujuan} - ${staffName}` : staffName;
+
+            const trans = langDict[currentLang];
+            if (!bilik) return showToast(trans.alert_room, true);
+            if (jenis === "Ad-Hoc" && !tarikh) return showToast(trans.alert_date, true);
+            if (!hari) return showToast(trans.alert_day, true);
+            if (!masaMula || !masaTamat) return showToast(trans.alert_time, true);
+            if (parseInt(masaMula) >= parseInt(masaTamat)) return showToast(trans.alert_logic, true);
+            if (!staffName) return showToast(trans.alert_name, true);
+
+            let emailStaf = "";
+            if (currentUserRole === 'user') {
+                const cleanId = cleanStaffId(document.getElementById("emailId").value);
+                if (!cleanId) return showToast(trans.alert_email, true);
+                emailStaf = `${cleanId}@usm.my`;
+            }
+
+            if (checkOverlap(bilik, hari, masaMula, masaTamat, jenis, tarikh)) return showToast(trans.alert_overlap, true);
+
+            const needsApproval = (currentUserRole === 'user' && jenis === 'Ad-Hoc');
+            const bookingStatus = needsApproval ? 'Pending' : 'Approved';
+            const approvalToken = generateToken();
+
+            const data = {
+                bilik, jenis, tarikh, hari, masaMula, masaTamat,
+                nama, staffName, tujuan, email: emailStaf,
+                status: bookingStatus,
+                approvalToken,
+                timestamp: new Date()
+            };
+
+            const btn = document.getElementById("btn-simpan");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${trans.btn_saving}</span>`;
+
+            try {
+                const docRef = await addDoc(collection(db, "tempahan"), data);
+
+                // Auto-simpan staf baharu ke direktori (Firebase + Google Sheets)
+                const isNewStaff = emailStaf && !staffDirectory.some(s => cleanStaffId(s.email) === cleanStaffId(emailStaf));
+                if (isNewStaff) {
+                    const key = cleanStaffId(emailStaf);
+                    setDoc(doc(db, "staf_ppsm", key), { nama: staffName, email: emailStaf, ext: '' }).catch(() => {});
+                }
+
+                // Hantar notifikasi melalui Google Apps Script (Gmail + Butang Kelulusan Emel) atau EmailJS sandaran
+                if (isGasConfigured()) {
+                    await postToGas({
+                        action: 'notifyNewBooking',
+                        docId: docRef.id,
+                        approvalToken,
+                        bilik, jenis, tarikh, hari,
+                        masa: `${format12Hour(masaMula)} - ${format12Hour(masaTamat)}`,
+                        nama, staffName, tujuan, email: emailStaf,
+                        status: bookingStatus,
+                        addNewStaff: isNewStaff
+                    });
+                } else {
+                    const jenisLabel = needsApproval ? "Ad-Hoc (MENUNGGU KELULUSAN ADMIN)" : jenis;
+                    const templateParams = {
+                        to_email: `${EMAIL_ADMIN_1}, ${EMAIL_ADMIN_2}`,
+                        user_email: emailStaf || EMAIL_ADMIN_1,
+                        reply_to: emailStaf || EMAIL_ADMIN_1,
+                        bilik,
+                        nama: emailStaf ? `${nama} (${emailStaf})` : nama,
+                        jenis: jenisLabel,
+                        status: bookingStatus,
+                        tarikh: jenis === "Ad-Hoc" ? tarikh : "Semester (14 Minggu)",
+                        hari,
+                        masa: `${format12Hour(masaMula)} - ${format12Hour(masaTamat)}`
+                    };
+                    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams).catch(err => console.log(err));
+                }
+
+                showToast(needsApproval ? trans.alert_pending_sent : trans.alert_success);
+                document.getElementById("bookingForm").reset();
+                matchedDirectoryStaff = null;
+                document.getElementById("emailMatchStatus").innerHTML = "";
+                document.getElementById("conflict-banner").className = "conflict-banner";
+                window.toggleDate();
+                window.muatTurunData();
+            } catch (error) {
+                console.error("Error:", error);
+                showToast(trans.alert_err, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span id="btn-simpan-text">${needsApproval ? trans.btn_submit_approval : trans.btn_save}</span>`;
+            }
+        };
+
+        // --- ADMIN APPROVE & REJECT FROM DASHBOARD ---
+        window.approveBooking = async function(docId) {
+            const trans = langDict[currentLang];
+            if (currentUserRole !== 'admin') return showToast(trans.del_fail, true);
+            const t = tempahanList.find(x => x.id === docId);
+            if (!t) return;
+            if (!confirm(trans.prompt_approve)) return;
+
+            try {
+                await updateDoc(doc(db, "tempahan", docId), {
+                    status: 'Approved',
+                    approvedAt: new Date()
+                });
+
+                if (t.email) {
+                    const tarikhText = t.tarikh ? t.tarikh.split('-').reverse().join('/') : "Ad-Hoc";
+                    const masaText = `${format12Hour(t.masaMula)} - ${format12Hour(t.masaTamat)}`;
+                    if (isGasConfigured()) {
+                        await postToGas({
+                            action: 'sendStatusEmail',
+                            decision: 'Approved',
+                            email: t.email,
+                            bilik: t.bilik,
+                            nama: t.nama,
+                            tarikh: tarikhText,
+                            hari: t.hari,
+                            masa: masaText,
+                            reason: ''
+                        });
+                    } else {
+                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                            to_email: t.email,
+                            user_email: t.email,
+                            reply_to: EMAIL_ADMIN_1,
+                            bilik: t.bilik,
+                            nama: t.nama,
+                            jenis: "Ad-Hoc (DILULUSKAN / CONFIRMED)",
+                            status: "DILULUSKAN / APPROVED",
+                            tarikh: tarikhText,
+                            hari: t.hari,
+                            masa: masaText
+                        }).catch(err => console.log("EmailJS error:", err));
+                    }
+                }
+
+                showToast(trans.alert_approved);
+                window.muatTurunData();
+            } catch (err) {
+                console.error(err);
+                showToast(trans.alert_err, true);
+            }
+        };
+
+        window.rejectBooking = async function(docId) {
+            const trans = langDict[currentLang];
+            if (currentUserRole !== 'admin') return showToast(trans.del_fail, true);
+            const t = tempahanList.find(x => x.id === docId);
+            if (!t) return;
+
+            const reason = prompt(trans.prompt_reject_reason, currentLang === 'ms' ? 'Bilik tidak tersedia / Tidak diluluskan' : 'Room unavailable / Not approved');
+            if (reason === null) return;
+
+            try {
+                await updateDoc(doc(db, "tempahan", docId), {
+                    status: 'Rejected',
+                    rejectReason: reason.trim(),
+                    rejectedAt: new Date()
+                });
+
+                if (t.email) {
+                    const tarikhText = t.tarikh ? t.tarikh.split('-').reverse().join('/') : "Ad-Hoc";
+                    const masaText = `${format12Hour(t.masaMula)} - ${format12Hour(t.masaTamat)}`;
+                    if (isGasConfigured()) {
+                        await postToGas({
+                            action: 'sendStatusEmail',
+                            decision: 'Rejected',
+                            email: t.email,
+                            bilik: t.bilik,
+                            nama: t.nama,
+                            tarikh: tarikhText,
+                            hari: t.hari,
+                            masa: masaText,
+                            reason: reason.trim()
+                        });
+                    } else {
+                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                            to_email: t.email,
+                            user_email: t.email,
+                            reply_to: EMAIL_ADMIN_1,
+                            bilik: t.bilik,
+                            nama: t.nama,
+                            jenis: `Ad-Hoc (DITOLAK / REJECTED${reason.trim() ? ': ' + reason.trim() : ''})`,
+                            status: "DITOLAK / REJECTED",
+                            tarikh: tarikhText,
+                            hari: t.hari,
+                            masa: masaText
+                        }).catch(err => console.log("EmailJS error:", err));
+                    }
+                }
+
+                showToast(trans.alert_rejected);
+                window.muatTurunData();
+            } catch (err) {
+                console.error(err);
+                showToast(trans.alert_err, true);
+            }
+        };
+
+        // --- FETCH DATA ---
+        window.muatTurunData = async function() {
+            const trans = langDict[currentLang];
+            const status1 = document.getElementById("status-jadual");
+            const status2 = document.getElementById("status-senarai");
+            const loadHtml = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${trans.status_load}</span>`;
+            status1.innerHTML = loadHtml; status1.style.display = "flex";
+            status2.innerHTML = loadHtml; status2.style.display = "flex";
+
+            try {
+                const querySnapshot = await getDocs(collection(db, "tempahan"));
+                tempahanList = [];
+                querySnapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    d.id = docSnap.id;
+                    d.bilik = normalizeRoomName(d.bilik);
+                    d.status = getBookingStatus(d);
+                    if (!bersihkanRekodLama(d, d.id)) tempahanList.push(d);
+                });
+                updatePendingBadges();
+                renderOverview();
+                renderTable();
+                renderSenarai();
+                status1.style.display = "none";
+                status2.style.display = "none";
+            } catch (error) {
+                console.error("Error:", error);
+                const errHtml = `<i class="fa-solid fa-triangle-exclamation"></i> <span>${trans.status_fail}</span>`;
+                status1.innerHTML = errHtml; status1.style.color = "#ef4444";
+                status2.innerHTML = errHtml; status2.style.color = "#ef4444";
+            }
+        };
+
+        function updatePendingBadges() {
+            const pendingCount = tempahanList.filter(t => getBookingStatus(t) === 'Pending').length;
+            const sideBadge = document.getElementById('sidebar-pending-badge');
+            const subBadge = document.getElementById('sub-pending-count');
+            const banner = document.getElementById('admin-pending-banner');
+            const bannerText = document.getElementById('admin-pending-banner-text');
+
+            if (sideBadge) {
+                sideBadge.innerText = pendingCount;
+                sideBadge.style.display = (currentUserRole === 'admin' && pendingCount > 0) ? 'inline-block' : 'none';
+            }
+            if (subBadge) subBadge.innerText = pendingCount;
+
+            if (banner) {
+                if (currentUserRole === 'admin' && pendingCount > 0) {
+                    banner.style.display = 'flex';
+                    bannerText.innerText = currentLang === 'ms'
+                        ? `Terdapat ${pendingCount} permohonan Ad-Hoc menunggu kelulusan Admin.`
+                        : `You have ${pendingCount} pending Ad-Hoc booking request(s) awaiting approval.`;
+                } else {
+                    banner.style.display = 'none';
+                }
+            }
+        }
+
+        // --- OVERVIEW ---
+        function renderOverview() {
+            const trans = langDict[currentLang];
+            const activeBookings = tempahanList.filter(t => getBookingStatus(t) !== 'Rejected');
+            const total = activeBookings.length;
+            const semCount = activeBookings.filter(t => t.jenis === 'Semester').length;
+            const adhocCount = activeBookings.filter(t => t.jenis === 'Ad-Hoc').length;
+            const pendingCount = tempahanList.filter(t => getBookingStatus(t) === 'Pending').length;
+
+            const todayMalay = jsDayToMalay[new Date().getDay()];
+            const todayStr = getTodayStr();
+            const todayBookings = activeBookings.filter(t =>
+                t.hari === todayMalay && (t.jenis === 'Semester' || t.tarikh === todayStr)
+            ).sort((a, b) => parseInt(a.masaMula) - parseInt(b.masaMula));
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-sem').innerText = semCount;
+            document.getElementById('stat-pending').innerText = pendingCount;
+            document.getElementById('stat-today').innerText = todayBookings.length;
+
+            const semPct = total > 0 ? Math.round((semCount / total) * 100) : 0;
+            const circ = 263.89;
+            document.getElementById('donut-sem-ring').style.strokeDashoffset = circ * (1 - semPct / 100);
+            document.getElementById('donut-pct').innerText = `${semPct}%`;
+            document.getElementById('leg-sem').innerText = semCount;
+            document.getElementById('leg-adhoc').innerText = adhocCount;
+
+            const utilContainer = document.getElementById('util-list');
+            const counts = allRooms.map(r => ({
+                name: r.split(' (')[0],
+                count: activeBookings.filter(t => t.bilik === r).length
+            })).sort((a, b) => b.count - a.count).slice(0, 5);
+            const maxC = Math.max(1, ...counts.map(c => c.count));
+            utilContainer.innerHTML = counts.map(c => `
+                <div class="util-item">
+                    <div class="util-head"><span>${c.name}</span><span style="color:var(--text-muted);">${c.count}</span></div>
+                    <div class="util-bar-bg"><div class="util-bar-fill" style="width:${Math.round((c.count / maxC) * 100)}%;"></div></div>
+                </div>
+            `).join('');
+
+            document.getElementById('today-day-badge').innerText = trans[mapHari[todayMalay]];
+            const todayEl = document.getElementById('today-list');
+            if (todayBookings.length === 0) {
+                todayEl.innerHTML = `<div style="color:var(--text-muted); font-size:13px;">${trans.txt_no_today}</div>`;
+            } else {
+                todayEl.innerHTML = todayBookings.map(t => {
+                    const isPend = getBookingStatus(t) === 'Pending';
+                    return `
+                    <div class="today-item ${t.jenis === 'Ad-Hoc' ? 'adhoc' : ''}">
+                        <div style="font-weight:800; color:var(--primary-mid); margin-bottom:4px; display:flex; justify-content:space-between; gap:6px;">
+                            <span>${t.bilik.split(' (')[0]}</span>
+                            ${isPend ? `<span class="badge badge-pending" style="font-size:10px; padding:2px 6px;">${trans.status_pending}</span>` : ''}
+                        </div>
+                        <div style="font-weight:700; margin-bottom:4px;">${escapeHTML(t.nama)}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted); display:flex; justify-content:space-between;">
+                            <span><i class="fa-regular fa-clock"></i> ${format12Hour(t.masaMula)} - ${format12Hour(t.masaTamat)}</span>
+                            <span>${t.jenis === 'Ad-Hoc' ? 'Ad-Hoc' : trans.txt_sem_badge}</span>
+                        </div>
+                    </div>
+                `}).join('');
+            }
+            window.checkAvailability();
+        }
+
+        window.checkAvailability = function() {
+            const day = document.getElementById('avail-day').value;
+            const start = parseInt(document.getElementById('avail-start').value);
+            const end = parseInt(document.getElementById('avail-end').value);
+            const trans = langDict[currentLang];
+            const resEl = document.getElementById('avail-results');
+
+            if (start >= end) {
+                resEl.innerHTML = `<div style="color:var(--danger); font-size:13px; font-weight:600;">${trans.alert_logic}</div>`;
+                return;
+            }
+
+            resEl.innerHTML = allRooms.map(room => {
+                const busy = tempahanList.some(t =>
+                    getBookingStatus(t) !== 'Rejected' &&
+                    t.bilik === room && t.hari === day &&
+                    (start < parseInt(t.masaTamat)) && (end > parseInt(t.masaMula))
+                );
+                return `
+                    <div class="avail-pill ${busy ? 'busy' : 'free'}">
+                        <span>${room.split(' (')[0]}</span>
+                        <span class="${busy ? 'tag-busy' : 'tag-free'}">${busy ? trans.txt_busy : trans.txt_free}</span>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // --- MODALS ---
+        window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+
+        function renderStatusBadgeHtml(status) {
+            const trans = langDict[currentLang];
+            if (status === 'Pending') return `<span class="badge badge-pending"><i class="fa-solid fa-hourglass-half"></i> ${trans.status_pending}</span>`;
+            if (status === 'Rejected') return `<span class="badge badge-rejected"><i class="fa-solid fa-ban"></i> ${trans.status_rejected}</span>`;
+            return `<span class="badge badge-approved"><i class="fa-solid fa-circle-check"></i> ${trans.status_approved}</span>`;
+        }
+
+        window.openDetailModal = function(docId) {
+            const t = tempahanList.find(x => x.id === docId);
+            if (!t) return;
+            const trans = langDict[currentLang];
+            const st = getBookingStatus(t);
+            const tarikhText = t.tarikh ? t.tarikh.split('-').reverse().join('/') : trans.txt_sem_badge;
+            const emailRow = t.email ? `<div><strong>Emel Staf:</strong> ${escapeHTML(t.email)}</div>` : '';
+
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div><strong>${trans.col_room}:</strong> ${escapeHTML(t.bilik)}</div>
+                <div><strong>${trans.lbl_name}:</strong> ${escapeHTML(t.nama)}</div>
+                ${emailRow}
+                <div><strong>${trans.col_type}:</strong> ${t.jenis === 'Ad-Hoc' ? 'Ad-Hoc' : trans.txt_sem_badge} ${renderStatusBadgeHtml(st)}</div>
+                <div><strong>${trans.lbl_day}:</strong> ${trans[mapHari[t.hari]]} (${tarikhText})</div>
+                <div><strong>${trans.lbl_start} - ${trans.lbl_end}:</strong> ${format12Hour(t.masaMula)} - ${format12Hour(t.masaTamat)}</div>
+            `;
+
+            let footHtml = `<button class="action-btn" onclick="closeModal('detailModal')">OK</button>`;
+            if (currentUserRole === 'admin') {
+                let approveBtns = '';
+                if (st === 'Pending') {
+                    approveBtns = `
+                        <button class="btn-approve" onclick="closeModal('detailModal'); approveBooking('${t.id}')"><i class="fa-solid fa-check"></i> ${trans.btn_approve}</button>
+                        <button class="btn-reject" onclick="closeModal('detailModal'); rejectBooking('${t.id}')"><i class="fa-solid fa-xmark"></i> ${trans.btn_reject}</button>
+                    `;
+                }
+                footHtml = approveBtns + `
+                    <button class="btn-edit" onclick="closeModal('detailModal'); openEditModal('${t.id}')"><i class="fa-solid fa-pen"></i> ${trans.txt_edit}</button>
+                    <button class="btn-batal" onclick="closeModal('detailModal'); batalTempahan('${t.id}')"><i class="fa-solid fa-trash-can"></i> ${trans.txt_cancel}</button>
+                ` + footHtml;
+            }
+            document.getElementById('detail-modal-foot').innerHTML = footHtml;
+            document.getElementById('detailModal').classList.add('open');
+        };
+
+        window.openEditModal = function(docId) {
+            if (currentUserRole !== 'admin') return;
+            const t = tempahanList.find(x => x.id === docId);
+            if (!t) return;
+            document.getElementById('edit-id').value = t.id;
+            document.getElementById('edit-nama').value = t.nama;
+            document.getElementById('edit-hari').value = t.hari;
+            document.getElementById('edit-mula').value = t.masaMula;
+            document.getElementById('edit-tamat').value = t.masaTamat;
+            document.getElementById('editModal').classList.add('open');
+        };
+
+        window.saveEditBooking = async function() {
+            const id = document.getElementById('edit-id').value;
+            const nama = document.getElementById('edit-nama').value.trim();
+            const hari = document.getElementById('edit-hari').value;
+            const masaMula = document.getElementById('edit-mula').value;
+            const masaTamat = document.getElementById('edit-tamat').value;
+            const trans = langDict[currentLang];
+
+            if (!nama) return showToast(trans.alert_name, true);
+            if (parseInt(masaMula) >= parseInt(masaTamat)) return showToast(trans.alert_logic, true);
+
+            const orig = tempahanList.find(x => x.id === id);
+            if (orig && checkOverlap(orig.bilik, hari, masaMula, masaTamat, orig.jenis, orig.tarikh, id)) {
+                return showToast(trans.alert_overlap, true);
+            }
+
+            try {
+                await updateDoc(doc(db, "tempahan", id), { nama, hari, masaMula, masaTamat });
+                closeModal('editModal');
+                showToast(trans.alert_updated);
+                window.muatTurunData();
+            } catch (err) {
+                console.error(err);
+                showToast(trans.alert_err, true);
+            }
+        };
+
+        // --- DELETE ---
+        window.batalTempahan = async function(docId) {
+            const trans = langDict[currentLang];
+            if (currentUserRole !== 'admin') return showToast(trans.del_fail, true);
+            if (!confirm(trans.prompt_delete_one)) return;
+            try {
+                await deleteDoc(doc(db, "tempahan", docId));
+                showToast(trans.del_success);
+                window.muatTurunData();
+            } catch (error) {
+                console.error("Error:", error);
+                showToast(trans.alert_err, true);
+            }
+        };
+
+        window.toggleSelectAll = function(source) {
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = source.checked);
+            toggleDeleteButton();
+        };
+
+        window.toggleDeleteButton = function() {
+            const anyChecked = document.querySelectorAll('.row-checkbox:checked').length > 0;
+            document.getElementById('btn-delete-selected').style.display = anyChecked ? 'inline-flex' : 'none';
+        };
+
+        window.padamTerpilih = async function() {
+            const trans = langDict[currentLang];
+            if (currentUserRole !== 'admin') return showToast(trans.del_fail, true);
+            const selected = document.querySelectorAll('.row-checkbox:checked');
+            if (selected.length === 0 || !confirm(trans.prompt_delete_multi)) return;
+            try {
+                await Promise.all([...selected].map(cb => deleteDoc(doc(db, "tempahan", cb.value))));
+                showToast(trans.del_success);
+                window.muatTurunData();
+            } catch (error) {
+                console.error("Error:", error);
+                showToast(trans.alert_err, true);
+            }
+        };
+
+        // --- TIMETABLE RENDERER ---
+        window.renderTable = function() {
+            const trans = langDict[currentLang];
+            const typeFilter = document.getElementById('jadual-type-filter')?.value || 'ALL';
+            const visibleList = tempahanList.filter(t => getBookingStatus(t) !== 'Rejected');
+            const activeList = typeFilter === 'ALL' ? visibleList : visibleList.filter(t => t.jenis === typeFilter);
+
+            for (const [katKey, senaraiBilik] of Object.entries(bilikKategori)) {
+                const container = document.getElementById("j-cat-" + katKey);
+                let html = "";
+                const iconClass = katKey === 'tut' ? 'fa-chalkboard-user' : (katKey === 'lab' ? 'fa-computer' : 'fa-users-rectangle');
+
+                senaraiBilik.forEach(bilik => {
+                    let displayBilik = bilik;
+                    if (bilik.includes('(Kapasiti:')) {
+                        const parts = bilik.split(' (Kapasiti:');
+                        displayBilik = `${parts[0]} <span class="cap-pill" style="margin-left:8px;">${trans.txt_cap}: ${parts[1].replace(')', '')}</span>`;
+                    }
+
+                    html += `<div class="room-title"><i class="fa-solid ${iconClass}"></i> ${displayBilik}</div><div class="table-responsive"><table style="min-width:1400px;"><thead><tr><th style="width: 110px;">${trans.th_day_time}</th>`;
+                    waktuList.forEach(w => html += `<th>${w.labelSlot}</th>`);
+                    html += `</tr></thead><tbody>`;
+
+                    hariList.forEach(h => {
+                        html += `<tr><td>${trans[mapHari[h]]}</td>`;
+                        let skipHours = 0;
+
+                        for (let i = 0; i < waktuList.length; i++) {
+                            if (skipHours > 0) { skipHours--; continue; }
+                            const slotInt = waktuList[i].valMula;
+                            const tempahanSemasa = activeList.filter(t =>
+                                t.bilik === bilik && t.hari === h && parseInt(t.masaMula) <= slotInt && parseInt(t.masaTamat) > slotInt
+                            );
+
+                            if (tempahanSemasa.length > 0) {
+                                const maxTamat = Math.max(...tempahanSemasa.map(t => parseInt(t.masaTamat)));
+                                const duration = (maxTamat > 22 ? 22 : maxTamat) - slotInt;
+
+                                html += `<td colspan="${duration}" style="padding: 2px;">`;
+                                tempahanSemasa.forEach(t => {
+                                    const st = getBookingStatus(t);
+                                    const tarikhTeks = t.tarikh ? t.tarikh.split('-').reverse().join('/') : "";
+                                    const slotClass = st === 'Pending' ? 'slot-pending' : (t.jenis === "Ad-Hoc" ? 'slot-adhoc' : 'slot-sem');
+                                    const iconBadge = st === 'Pending' ? 'fa-hourglass-half' : (t.jenis === "Ad-Hoc" ? 'fa-calendar-day' : 'fa-book-open');
+                                    const detail = st === 'Pending'
+                                        ? `<small><i class="fa-solid ${iconBadge}"></i> ${tarikhTeks} • ${trans.status_pending}</small>`
+                                        : (t.jenis === "Ad-Hoc" ? `<small><i class="fa-solid ${iconBadge}"></i> ${tarikhTeks}</small>` : `<small><i class="fa-solid ${iconBadge}"></i> ${trans.txt_sem_badge}</small>`);
+                                    html += `<div class="booking-slot ${slotClass}" onclick="openDetailModal('${t.id}')"><strong>${escapeHTML(t.nama)}</strong>${detail}</div>`;
+                                });
+                                html += `</td>`;
+                                skipHours = duration - 1;
+                            } else {
+                                html += `<td></td>`;
+                            }
+                        }
+                        html += `</tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                });
+                container.innerHTML = html;
+            }
+        };
+
+        // --- RECORDS & APPROVAL LIST RENDERER ---
+        window.renderSenarai = function() {
+            const tbody = document.getElementById("senarai-body");
+            const trans = langDict[currentLang];
+            const searchQuery = (document.getElementById('search-input')?.value || "").toLowerCase();
+            let html = "";
+
+            document.getElementById('selectAllCheckbox').checked = false;
+            document.getElementById('btn-delete-selected').style.display = 'none';
+
+            const filteredList = tempahanList.filter(t => {
+                const st = getBookingStatus(t);
+                const inFilter = currentSenaraiFilter === 'pending'
+                    ? (st === 'Pending')
+                    : bilikKategori[currentSenaraiFilter].includes(t.bilik);
+                const matchSearch = !searchQuery ||
+                    t.nama.toLowerCase().includes(searchQuery) ||
+                    t.bilik.toLowerCase().includes(searchQuery) ||
+                    (t.email && t.email.toLowerCase().includes(searchQuery));
+                return inFilter && matchSearch;
+            });
+
+            if (filteredList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:40px;"><i class="fa-solid fa-folder-open" style="font-size:28px; margin-bottom:10px; opacity:0.4;"></i><br>${trans.txt_empty}</td></tr>`;
+                return;
+            }
+
+            const senaraiTersusun = filteredList.slice().sort((a, b) => {
+                const masaA = a.timestamp ? (a.timestamp.seconds ? a.timestamp.seconds * 1000 : new Date(a.timestamp).getTime()) : 0;
+                const masaB = b.timestamp ? (b.timestamp.seconds ? b.timestamp.seconds * 1000 : new Date(b.timestamp).getTime()) : 0;
+                return masaB - masaA;
+            });
+
+            senaraiTersusun.forEach(t => {
+                const st = getBookingStatus(t);
+                const mula = format12Hour(t.masaMula), tamat = format12Hour(t.masaTamat);
+                const tarikhText = t.tarikh ? t.tarikh.split('-').reverse().join('/') : "-";
+                const hariLocal = trans[mapHari[t.hari]];
+                const dateTimeTeks = t.jenis === 'Ad-Hoc'
+                    ? `<strong>${tarikhText}</strong> (${hariLocal})<br><span style="color:var(--text-muted); font-size:12px;"><i class="fa-regular fa-clock"></i> ${mula} - ${tamat}</span>`
+                    : `<strong>${trans.txt_sem_badge}</strong> (${hariLocal})<br><span style="color:var(--text-muted); font-size:12px;"><i class="fa-regular fa-clock"></i> ${mula} - ${tamat}</span>`;
+
+                const badgeClass = t.jenis === 'Ad-Hoc' ? 'badge badge-adhoc' : 'badge badge-sem';
+                const iconBadge = t.jenis === 'Ad-Hoc' ? 'fa-calendar-day' : 'fa-book-open';
+                const emailSub = t.email ? `<br><span style="color:var(--primary-mid); font-size:11.5px; font-weight:600;"><i class="fa-regular fa-envelope"></i> ${escapeHTML(t.email)}</span>` : '';
+
+                const masaT = t.timestamp ? (t.timestamp.seconds ? t.timestamp.seconds * 1000 : new Date(t.timestamp).getTime()) : null;
+                let tarikhDitempahTeks = "-";
+                if (masaT) {
+                    const dObj = new Date(masaT);
+                    const day = ("0" + dObj.getDate()).slice(-2), month = ("0" + (dObj.getMonth() + 1)).slice(-2), year = dObj.getFullYear();
+                    let hrs = dObj.getHours();
+                    const mins = ("0" + dObj.getMinutes()).slice(-2), ampm = hrs >= 12 ? 'PM' : 'AM';
+                    hrs = hrs % 12 || 12;
+                    tarikhDitempahTeks = `<strong>${day}/${month}/${year}</strong><br><span style="color:var(--text-muted); font-size:12px;"><i class="fa-solid fa-clock-rotate-left"></i> ${hrs}:${mins} ${ampm}</span>`;
+                }
+
+                const approvalControls = st === 'Pending'
+                    ? `<button class="btn-approve" onclick="approveBooking('${t.id}')" title="${trans.btn_approve}"><i class="fa-solid fa-check"></i> ${trans.btn_approve}</button>
+                       <button class="btn-reject" onclick="rejectBooking('${t.id}')" title="${trans.btn_reject}"><i class="fa-solid fa-xmark"></i> ${trans.btn_reject}</button>`
+                    : '';
+
+                html += `<tr>
+                    <td style="text-align: center;"><input type="checkbox" class="row-checkbox checkbox-custom" value="${t.id}" onchange="toggleDeleteButton()"></td>
+                    <td><strong>${escapeHTML(t.bilik)}</strong></td>
+                    <td style="font-weight:600;">${escapeHTML(t.nama)}${emailSub}</td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                            <span class="${badgeClass}"><i class="fa-solid ${iconBadge}"></i> ${t.jenis === 'Ad-Hoc' ? 'Ad-Hoc' : trans.txt_sem_badge}</span>
+                            ${renderStatusBadgeHtml(st)}
+                        </div>
+                    </td>
+                    <td>${dateTimeTeks}</td>
+                    <td>${tarikhDitempahTeks}</td>
+                    <td>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${approvalControls}
+                            <button class="btn-edit" onclick="openEditModal('${t.id}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-batal" onclick="batalTempahan('${t.id}')"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        };
+
+        // --- EXPORTS ---
+        window.exportHTMLToWord = function() {
+            const preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Jadual Tempahan PPSM</title><style>@page WordSection1 {size: 841.9pt 595.3pt; mso-page-orientation: landscape; margin: 0.5in;} div.WordSection1 {page: WordSection1;} table {width: 100%; border-collapse: collapse; margin-bottom: 30px; font-family: Arial, sans-serif;} th, td {border: 1px solid #000; padding: 6px; text-align: center; vertical-align: middle; font-size: 11px;} th {background-color: #f2f2f2; font-weight: bold;} .room-title {color: #000; margin-top: 30px; font-family: Arial; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 10px;} .booking-slot {font-size: 11px; margin: 2px; border: 1px solid #333; padding: 4px; background: #eef2f5; font-weight: bold; text-align: left;}</style></head><body><div class='WordSection1'>";
+            const postHtml = "</div></body></html>";
+            let jadualContent = document.getElementById("j-cat-tut").innerHTML + document.getElementById("j-cat-lab").innerHTML + document.getElementById("j-cat-fac").innerHTML;
+            jadualContent = jadualContent.replace(/<i class="[^"]*"><\/i>/g, '');
+            const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(preHtml + jadualContent + postHtml);
+            const a = document.createElement("a");
+            document.body.appendChild(a); a.href = url; a.download = 'Jadual_Tempahan_PPSM.doc'; a.click(); document.body.removeChild(a);
+        };
+
+        window.exportToCSV = function() {
+            const headers = ["Bilik", "Penempah", "Emel Staf", "Jenis", "Status", "Tarikh", "Hari", "Masa Mula", "Masa Tamat"];
+            const rows = tempahanList.map(t => [
+                `"${(t.bilik || '').replace(/"/g, '""')}"`,
+                `"${(t.nama || '').replace(/"/g, '""')}"`,
+                `"${(t.email || '').replace(/"/g, '""')}"`,
+                `"${t.jenis || ''}"`,
+                `"${getBookingStatus(t)}"`,
+                `"${t.tarikh || 'Semester'}"`,
+                `"${t.hari || ''}"`,
+                `"${format12Hour(t.masaMula)}"`,
+                `"${format12Hour(t.masaTamat)}"`
+            ].join(","));
+            const csv = "\ufeff" + [headers.join(","), ...rows].join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = `Rekod_Tempahan_PPSM_${getTodayStr()}.csv`; a.click();
+            URL.revokeObjectURL(url);
+        };
+    </script>
+</body>
+</html>
